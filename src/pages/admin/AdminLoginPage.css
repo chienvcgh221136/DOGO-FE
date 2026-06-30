@@ -1,0 +1,295 @@
+/* ═══════════════════════════
+   ADMIN LOGIN PAGE
+═══════════════════════════ */
+
+/* Override body padding for login */
+body:has(.alp) {
+  padding-top: 0;
+}
+
+.alp {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 24px;
+  gap: 20px;
+}
+
+/* ── Wood background ──────── */
+.alp__bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    repeating-linear-gradient(
+      92deg,
+      transparent 0px,
+      rgba(255,255,255,.015) 1px,
+      transparent 2px,
+      transparent 40px
+    ),
+    repeating-linear-gradient(
+      178deg,
+      transparent 0px,
+      rgba(0,0,0,.04) 1px,
+      transparent 2px,
+      transparent 80px
+    ),
+    linear-gradient(
+      160deg,
+      #2C1A0E 0%,
+      #3D2416 20%,
+      #2A1508 40%,
+      #3B2214 60%,
+      #281308 80%,
+      #2C1A0E 100%
+    );
+}
+
+/* ── Card ─────────────────── */
+.alp__card {
+  position: relative;
+  z-index: 1;
+  background: white;
+  border-radius: 12px;
+  padding: 40px 36px 32px;
+  width: 100%;
+  max-width: 380px;
+  box-shadow:
+    0 20px 60px rgba(0,0,0,.35),
+    0 4px 16px rgba(0,0,0,.15);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ── Brand ────────────────── */
+.alp__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 28px;
+}
+.alp__badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--color-dark);
+  color: white;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+  box-shadow: 0 4px 12px rgba(44,26,14,.3);
+}
+.alp__brand-name {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  letter-spacing: 0.01em;
+}
+.alp__brand-role {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+/* ── Error ────────────────── */
+.alp__error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFEBEE;
+  color: var(--color-danger);
+  font-size: 0.82rem;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+  border: 1px solid #FFCDD2;
+}
+
+/* ── Form ─────────────────── */
+.alp__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.alp__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.alp__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  letter-spacing: 0.01em;
+}
+
+/* Input with icon */
+.alp__input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.alp__input-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+  flex-shrink: 0;
+}
+.alp__input {
+  width: 100%;
+  padding: 11px 12px 11px 38px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-family: inherit;
+  background: var(--color-cream-xs);
+  color: var(--color-text);
+  transition: border-color 0.2s, background 0.2s;
+}
+.alp__input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  background: white;
+}
+.alp__input--pwd {
+  padding-right: 40px;
+}
+
+/* Eye toggle */
+.alp__eye-btn {
+  position: absolute;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  transition: color 0.2s;
+  padding: 0;
+}
+.alp__eye-btn:hover { color: var(--color-accent); }
+
+/* Options row */
+.alp__options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: -4px;
+}
+.alp__remember {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  user-select: none;
+}
+.alp__remember input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+.alp__remember span {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+.alp__forgot {
+  font-size: 0.82rem;
+  color: var(--color-accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.2s;
+}
+.alp__forgot:hover { opacity: 0.7; text-decoration: underline; }
+
+/* Submit btn */
+.alp__submit {
+  width: 100%;
+  background: var(--color-dark);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 13px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+  letter-spacing: 0.02em;
+}
+.alp__submit:hover:not(:disabled) {
+  background: var(--color-primary);
+  transform: translateY(-1px);
+}
+.alp__submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Spinner */
+.alp__spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Back link */
+.alp__back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.83rem;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  margin-top: 20px;
+  transition: color 0.2s;
+}
+.alp__back:hover { color: var(--color-accent); }
+
+/* ── Footer text ─────────── */
+.alp__footer-text {
+  position: relative;
+  z-index: 1;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.25);
+  text-align: center;
+}
+
+/* ── Mobile ──────────────── */
+@media (max-width: 480px) {
+  .alp__card {
+    padding: 32px 24px 28px;
+    border-radius: 8px;
+  }
+}
