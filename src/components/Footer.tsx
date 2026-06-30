@@ -11,8 +11,7 @@ export default function Footer() {
           <div className="footer__brand">
             <div className="footer__logo">Đồ Gỗ Quốc Hiệu</div>
             <p className="footer__desc">
-              Hơn 30 năm gìn giữ tinh hoa làng nghề đồ gỗ mỹ nghệ truyền thống.
-              Mỗi sản phẩm là một câu chuyện về tâm huyết và sự hoàn mỹ.
+              Gìn giữ tinh hoa làng nghề đồ gỗ mỹ nghệ truyền thống. Mỗi sản phẩm là một câu chuyện về tâm huyết và sự hoàn mỹ.
             </p>
             <div className="footer__socials">
               <a href="https://www.facebook.com/nguyen.huy.hieu.300072" target="_blank" rel="noreferrer" className="footer__social" aria-label="Facebook">
@@ -21,15 +20,8 @@ export default function Footer() {
                 </svg>
               </a>
               <a href="https://zalo.me/0792704172" target="_blank" rel="noreferrer" className="footer__social" aria-label="Zalo">
-                <svg width="18" height="18" viewBox="0 0 32 32" fill="currentColor">
-                  <rect width="32" height="32" rx="6" fill="none" />
-                  <text x="4" y="24" fontSize="18" fontWeight="bold">Z</text>
-                </svg>
-              </a>
-              <a href="mailto:mocdonggiao@gmail.com" className="footer__social" aria-label="Email">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                  <polyline points="22,6 12,13 2,6" />
+                <svg width="18" height="18" viewBox="0 0 24 24">
+                  <text x="50%" y="50%" dominantBaseline="central" textAnchor="middle" fontSize="18" fontWeight="bold" fontFamily="sans-serif" fill="currentColor">Z</text>
                 </svg>
               </a>
             </div>
@@ -74,16 +66,24 @@ export default function Footer() {
             </div>
             <div className="footer__contact-info">
               <div className="footer__contact-item">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.83 19.79 19.79 0 01.07 1.18 2 2 0 012.07 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z" />
-                </svg>
+                <img src="/icons/contact-phone.png" alt="Phone" className="footer__icon" />
                 <a href="tel:0792704172">0792.704.172</a>
               </div>
               <div className="footer__contact-item">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" />
-                </svg>
-                <span>Làng nghề Đồng Giao, Hải Dương</span>
+                <img src="/icons/contact-email.png" alt="Email" className="footer__icon" />
+                <a href="mailto:Dogoxuanay4920@gmail.com">Dogoxuanay4920@gmail.com</a>
+              </div>
+              <div className="footer__contact-item">
+                <img src="/icons/contact-location.png" alt="Location" className="footer__icon" />
+                <a href="https://www.google.com/maps/place/%C4%91%E1%BB%93+g%E1%BB%97+qu%E1%BB%91c+hi%E1%BB%87u/@20.2384488,106.2539941,17z/data=!3m1!4b1!4m6!3m5!1s0x313609f5045cf297:0xa39c5c6e7ae8fff7!8m2!3d20.2384488!4d106.2539941!16s%2Fg%2F11kskytt7v!18m1!1e1?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noreferrer">Đội 6, Xóm 32, Hải Anh, Ninh Bình, Vietnam</a>
+              </div>
+              <div className="footer__contact-item">
+                <img src="/icons/contact-clock.png" alt="Time" className="footer__icon" />
+                <span>Phục vụ 24/24h (Hàng ngày)</span>
+              </div>
+              <div className="footer__contact-item">
+                <img src="/icons/contact-grid.png" alt="Grid" className="footer__icon" />
+                <Link to="/san-pham">Khám phá sản phẩm</Link>
               </div>
             </div>
           </div>
@@ -105,18 +105,16 @@ export default function Footer() {
       {/* Floating contact */}
       <div className="float-stack">
         <a href="tel:0792704172" className="float-btn float-btn--phone" title="Gọi ngay">
+          <span className="float-btn__tooltip">0792.704.172</span>
           <svg viewBox="0 0 512 512" fill="currentColor">
             <path d="M164.9 24.6c-7.7-18.6-28-28.5-47.4-23.2l-88 24C12.1 30.2 0 46 0 64C0 311.4 200.6 512 448 512c18 0 33.8-12.1 38.6-29.5l24-88c5.3-19.4-4.6-39.7-23.2-47.4l-96-40c-16.3-6.8-35.2-2.1-46.3 11.6L304.7 368C234.3 334.7 177.3 277.7 144 207.3L193.3 167c13.7-11.2 18.4-30 11.6-46.3l-40-96z"/>
           </svg>
         </a>
         <a href="https://www.facebook.com/nguyen.huy.hieu.300072" target="_blank" rel="noreferrer" className="float-btn float-btn--fb" title="Facebook">
-          f
+          <img src="https://upload.wikimedia.org/wikipedia/commons/b/b8/2021_Facebook_icon.svg" alt="Facebook" />
         </a>
         <a href="https://zalo.me/0792704172" target="_blank" rel="noreferrer" className="float-btn float-btn--zalo" title="Chat Zalo">
-          <svg viewBox="-2 -2 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M21.5 11.2c0-5.3-4.9-9.6-11-9.6S-.5 5.9-.5 11.2c0 3.1 1.7 5.9 4.3 7.7-.2 1.9-1.5 4.3-1.6 4.4-.1.3.1.5.3.6.1.1.3.1.5 0 2.6-1.5 4.8-2.3 5.4-2.5 1 .3 2.1.4 3.2.4 6 0 11-4.3 11-9.6z" fill="currentColor"/>
-            <path d="M7.7 13.5v-1c0-.4-.3-.6-.6-.6H5.4v-1.1h2v-.7H4.7v4h3v-.6zM11.6 10.1v3.4h-.7v-3.4h.7zm-1 3.5c0 .3-.3.6-.6.6h-.8c-.4 0-.6-.3-.6-.6v-3.4h-.7v3.4c0 .8.6 1.3 1.3 1.3h.8c.8 0 1.3-.6 1.3-1.3v-3.4h-.7v3.4zm2.8 0c0 .3-.3.6-.6.6h-.8c-.4 0-.6-.3-.6-.6v-3.4h-.7v3.4c0 .8.6 1.3 1.3 1.3h.8c.8 0 1.3-.6 1.3-1.3v-3.4h-.7v3.4zm3.1-2h-.8c-.3 0-.5.2-.5.5v1.4c0 .3.2.5.5.5h.8c.3 0 .5-.2.5-.5v-1.4c0-.3-.2-.5-.5-.5zm.5 1.9c0 .7-.6 1.2-1.3 1.2h-.8c-.7 0-1.3-.6-1.3-1.2v-1.4c0-.7.6-1.2 1.3-1.2h.8c.7 0 1.3.6 1.3 1.2v1.4z" fill="#0068ff"/>
-          </svg>
+          <img src="https://page.widget.zalo.me/static/images/2.0/Logo.svg" alt="Zalo" />
         </a>
       </div>
     </footer>

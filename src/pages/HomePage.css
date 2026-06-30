@@ -109,6 +109,15 @@
 .features__icon {
   font-size: 1.8rem;
   margin-bottom: 10px;
+  display: flex;
+  justify-content: center;
+  perspective: 1000px;
+}
+.features__icon img {
+  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.features__item:hover .features__icon img {
+  transform: rotateY(360deg);
 }
 .features__title {
   font-family: var(--font-serif);
@@ -203,7 +212,7 @@
 }
 .wood-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 20px;
   margin-top: 48px;
 }
@@ -211,6 +220,12 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--transition);
+}
+.wood-card:hover {
+  transform: translateY(-4px);
 }
 .wood-card__swatch {
   aspect-ratio: 1;

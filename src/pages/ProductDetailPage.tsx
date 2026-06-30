@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
-import { productApi } from '../services/api'
+import { useParams, Link, useNavigate } from 'react-router-dom'
+import { productApi, submitConsultation } from '../services/api'
 import { useCart } from '../store/CartContext'
 import { IconPhone, IconChat, IconMessenger } from '../components/SvgIcon'
 import type { Product, ProductVariant } from '../types'
@@ -11,6 +11,7 @@ const fmt = (n: number) =>
 
 export default function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>()
+  const navigate = useNavigate()
   const { addToCart } = useCart()
 
   const [product, setProduct]         = useState<Product | null>(null)
@@ -21,6 +22,12 @@ export default function ProductDetailPage() {
   const [added, setAdded]             = useState(false)
   const [showContact, setShowContact] = useState(false)
   const [showDimensions, setShowDimensions] = useState(false)
+
+  // Consultation form state
+  const [consultForm, setConsultForm] = useState({ name: '', phone: '', message: '' })
+  const [submittingConsult, setSubmittingConsult] = useState(false)
+  const [consultSuccess, setConsultSuccess] = useState(false)
+  const [consultError, setConsultError] = useState('')
 
   useEffect(() => {
     if (!slug) return
@@ -45,6 +52,40 @@ export default function ProductDetailPage() {
       setTimeout(() => setAdded(false), 2500)
     } finally {
       setAdding(false)
+    }
+  }
+
+  const handleBuyNow = async () => {
+    if (!product || !selected) return
+    setAdding(true)
+    try {
+      await addToCart(product._id, selected.sku, 1)
+      navigate('/gio-hang')
+    } finally {
+      setAdding(false)
+    }
+  }
+
+  const handleConsultSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!consultForm.name || !consultForm.phone) return
+    setSubmittingConsult(true)
+    setConsultError('')
+    try {
+      await submitConsultation({
+        ...consultForm,
+        productName: product?.name
+      })
+      setConsultSuccess(true)
+      setConsultForm({ name: '', phone: '', message: '' })
+      setTimeout(() => {
+        setConsultSuccess(false)
+        setShowContact(false)
+      }, 3000)
+    } catch (err: any) {
+      setConsultError(err.response?.data?.message || 'Có lỗi xảy ra, vui lòng thử lại sau.')
+    } finally {
+      setSubmittingConsult(false)
     }
   }
 
@@ -90,7 +131,19 @@ export default function ProductDetailPage() {
           <div className="pdp__gallery">
             <div className="pdp__gallery-main">
               {product.images.length > 0 ? (
-                <img src={product.images[activeImg]?.url} alt={product.name} />
+                <>
+                  <img src={product.images[activeImg]?.url} alt={product.name} />
+                  {product.images.length > 1 && (
+                    <>
+                      <button className="pdp__gallery-nav prev" onClick={() => setActiveImg(p => p === 0 ? product.images.length - 1 : p - 1)}>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                      </button>
+                      <button className="pdp__gallery-nav next" onClick={() => setActiveImg(p => p === product.images.length - 1 ? 0 : p + 1)}>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                      </button>
+                    </>
+                  )}
+                </>
               ) : (
                 <div className="pdp__gallery-placeholder">🪵</div>
               )}
@@ -223,7 +276,7 @@ export default function ProductDetailPage() {
                 disabled={adding || !selected}
                 style={{flex:1}}
               >
-                {added ? '✓ Đã thêm!' : adding ? 'Đang thêm...' : (
+                {added ? '✓ Đã thêm' : adding ? 'Đang thêm...' : (
                   <>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
@@ -235,12 +288,21 @@ export default function ProductDetailPage() {
               </button>
               <button
                 className="btn btn-primary btn-lg"
-                onClick={() => setShowContact(true)}
+                onClick={handleBuyNow}
+                disabled={adding || !selected}
                 style={{flex:1}}
               >
-                Đặt hàng ngay
+                Mua ngay
               </button>
             </div>
+            
+            <button
+              className="btn btn-outline btn-lg"
+              onClick={() => setShowContact(true)}
+              style={{ width: '100%', marginTop: '12px', borderStyle: 'dashed' }}
+            >
+              Cần tư vấn thêm? Nhấn vào đây
+            </button>
 
             {/* Custom order note */}
             {product.isCustomOrder && (
@@ -260,7 +322,7 @@ export default function ProductDetailPage() {
 
             {/* Product description */}
             {product.description && (
-              <div className="pdp__desc">
+              <div className="pdp__desc" style={{ whiteSpace: 'pre-wrap' }}>
                 <div dangerouslySetInnerHTML={{ __html: product.description }} />
               </div>
             )}
@@ -273,22 +335,52 @@ export default function ProductDetailPage() {
         <div className="contact-modal-overlay" onClick={() => setShowContact(false)}>
           <div className="contact-modal" onClick={e => e.stopPropagation()}>
             <button className="contact-modal__close" onClick={() => setShowContact(false)}>✕</button>
-            <h3>Đặt hàng / Tư vấn</h3>
-            <p>Liên hệ với chúng tôi để đặt hàng và nhận báo giá tốt nhất:</p>
-            <div className="contact-modal__options">
-              <a href="tel:0792704172" className="contact-option">
-                <span><IconPhone size={22}/></span>
-                <div><strong>Gọi điện</strong><small>0792.704.172</small></div>
-              </a>
-              <a href="https://zalo.me/0792704172" target="_blank" rel="noreferrer" className="contact-option">
-                <span><IconChat size={22}/></span>
-                <div><strong>Zalo</strong><small>0792.704.172</small></div>
-              </a>
-              <a href="https://m.me/dogoquochieu" target="_blank" rel="noreferrer" className="contact-option">
-                <span><IconMessenger size={22}/></span>
-                <div><strong>Messenger</strong><small>Nhắn tin Facebook</small></div>
-              </a>
-            </div>
+            <h3>Yêu cầu tư vấn</h3>
+            
+            {consultSuccess ? (
+              <div className="contact-modal__success">
+                <div style={{ fontSize: '3rem', marginBottom: '10px' }}>✅</div>
+                <h4>Gửi yêu cầu thành công!</h4>
+                <p>Cảm ơn quý khách. Đồ Gỗ Quốc Hiệu sẽ liên hệ lại trong thời gian sớm nhất.</p>
+              </div>
+            ) : (
+              <>
+                <p>Vui lòng để lại thông tin, nghệ nhân sẽ gọi lại tư vấn chi tiết cho quý khách:</p>
+                {consultError && <div className="alert alert-error" style={{ marginBottom: 15, padding: 10, fontSize: '0.85rem' }}>{consultError}</div>}
+                
+                <form className="contact-modal__form" onSubmit={handleConsultSubmit}>
+                  <div className="form-group">
+                    <input type="text" placeholder="Họ và tên của quý khách *" required value={consultForm.name} onChange={e => setConsultForm({...consultForm, name: e.target.value})} />
+                  </div>
+                  <div className="form-group">
+                    <input type="tel" placeholder="Số điện thoại *" required value={consultForm.phone} onChange={e => setConsultForm({...consultForm, phone: e.target.value})} />
+                  </div>
+                  <div className="form-group">
+                    <textarea rows={3} placeholder="Lời nhắn (Yêu cầu kích thước, màu sắc...)" value={consultForm.message} onChange={e => setConsultForm({...consultForm, message: e.target.value})}></textarea>
+                  </div>
+                  <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={submittingConsult}>
+                    {submittingConsult ? 'Đang gửi...' : 'Gửi yêu cầu tư vấn'}
+                  </button>
+                </form>
+
+                <div className="contact-modal__divider"><span>HOẶC LIÊN HỆ TRỰC TIẾP</span></div>
+
+                <div className="contact-modal__options" style={{ marginTop: 0 }}>
+                  <a href="tel:0792704172" className="contact-option">
+                    <span><IconPhone size={22}/></span>
+                    <div><strong>Gọi điện</strong><small>0792.704.172</small></div>
+                  </a>
+                  <a href="https://zalo.me/0792704172" target="_blank" rel="noreferrer" className="contact-option">
+                    <span><IconChat size={22}/></span>
+                    <div><strong>Zalo</strong><small>0792.704.172</small></div>
+                  </a>
+                  <a href="https://m.me/dogoquochieu" target="_blank" rel="noreferrer" className="contact-option">
+                    <span><IconMessenger size={22}/></span>
+                    <div><strong>Messenger</strong><small>Nhắn tin Facebook</small></div>
+                  </a>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

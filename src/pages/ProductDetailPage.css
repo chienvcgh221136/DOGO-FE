@@ -22,6 +22,7 @@
 ══════════════════════════════ */
 .pdp__gallery {}
 .pdp__gallery-main {
+  position: relative;
   aspect-ratio: 4/3;
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -43,6 +44,29 @@
   justify-content: center;
   font-size: 4rem;
 }
+.pdp__gallery-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.7);
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--color-primary);
+  transition: all 0.2s;
+  z-index: 10;
+}
+.pdp__gallery-nav:hover {
+  background: rgba(255, 255, 255, 1);
+  box-shadow: var(--shadow-sm);
+}
+.pdp__gallery-nav.prev { left: 16px; }
+.pdp__gallery-nav.next { right: 16px; }
 .pdp__thumbs {
   display: flex;
   gap: 10px;
@@ -320,4 +344,60 @@
     grid-template-columns: 1fr;
     gap: 32px;
   }
+}
+
+/* ── Contact Modal Custom Styles ── */
+.contact-modal__form {
+  margin-top: 16px;
+}
+.contact-modal__form .form-group {
+  margin-bottom: 12px;
+}
+.contact-modal__form input,
+.contact-modal__form textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-cream);
+  font-family: inherit;
+  font-size: 0.9rem;
+  transition: border-color 0.2s;
+}
+.contact-modal__form input:focus,
+.contact-modal__form textarea:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+.contact-modal__divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 20px 0;
+}
+.contact-modal__divider::before,
+.contact-modal__divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px dashed var(--color-border-dk);
+}
+.contact-modal__divider span {
+  padding: 0 10px;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.contact-modal__success {
+  text-align: center;
+  padding: 30px 10px;
+}
+.contact-modal__success h4 {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  color: #2E7D32;
+  margin-bottom: 10px;
+}
+.contact-modal__success p {
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
 }

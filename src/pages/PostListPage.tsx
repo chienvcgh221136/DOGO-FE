@@ -12,7 +12,7 @@ export default function PostListPage() {
   const [loading, setLoading]   = useState(true)
   const [searchParams, setSearchParams] = useSearchParams()
   const page = Number(searchParams.get('page') ?? '1')
-  const LIMIT = 7 // 1 featured + 6 grid
+  const LIMIT = 10 // 1 featured + 9 grid
 
   useEffect(() => {
     document.title = 'Tin tức - Đồ Gỗ Quốc Hiệu'

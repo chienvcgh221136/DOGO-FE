@@ -217,6 +217,8 @@
 .cp__quick-btn--zalo:hover { background: #0068FF; color: white; }
 .cp__quick-btn--mail { border-color: #E65100; color: #E65100; background: #FFF3E0; }
 .cp__quick-btn--mail:hover { background: #E65100; color: white; }
+.cp__quick-btn--map { border-color: #EA4335; color: #EA4335; background: #FCE8E6; }
+.cp__quick-btn--map:hover { background: #EA4335; color: white; }
 
 /* Success */
 .cp__success {

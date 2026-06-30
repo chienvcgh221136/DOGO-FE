@@ -347,6 +347,8 @@ section,
   color: var(--color-text-muted);
   font-size: 1rem;
   max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .section-divider {
@@ -363,7 +365,7 @@ section,
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-accent);
-  margin-bottom: 8px;
+  margin: 0 auto 8px;
 }
 
 /* ══════════════════════════════════════════════
@@ -495,6 +497,8 @@ section,
   position: relative;
   box-shadow: var(--shadow-xl);
   animation: slideUp 0.3s ease;
+  max-height: 90vh;
+  overflow-y: auto;
 }
 .contact-modal__close {
   position: absolute;
@@ -524,13 +528,13 @@ section,
 .contact-modal__options {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 .contact-option {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 16px;
+  gap: 12px;
+  padding: 10px 14px;
   border: 1.5px solid var(--color-border);
   border-radius: var(--radius-md);
   transition: all 0.2s;
@@ -540,10 +544,13 @@ section,
   background: var(--color-cream);
   transform: translateX(4px);
 }
-.contact-option > span { font-size: 1.8rem; }
+.contact-option > span { 
+  font-size: 1.4rem; 
+  display: flex;
+}
 .contact-option strong {
   display: block;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   color: var(--color-primary);
 }
 .contact-option small {

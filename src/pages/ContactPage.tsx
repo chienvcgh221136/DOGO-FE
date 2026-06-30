@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { orderApi } from '../services/api'
 import './ContactPage.css'
 
 export default function ContactPage() {
@@ -22,9 +23,24 @@ export default function ContactPage() {
     const errs = validate()
     if (Object.keys(errs).length) { setErrors(errs); return }
     setLoading(true)
-    await new Promise(r => setTimeout(r, 900))
-    setSent(true)
-    setLoading(false)
+    try {
+      const noteParts = []
+      if (form.email) noteParts.push(`[Email: ${form.email}]`)
+      if (form.message) noteParts.push(form.message)
+      
+      await orderApi.create({
+        name: form.name,
+        phone: form.phone,
+        address: '',
+        note: noteParts.join('\n') || 'Yêu cầu tư vấn chung',
+      })
+      setSent(true)
+    } catch (err) {
+      console.error(err)
+      alert('Có lỗi xảy ra, vui lòng thử lại sau!')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const setField = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -53,43 +69,27 @@ export default function ContactPage() {
           <div className="cp__strip">
             {[
               {
-                icon: (
-                  <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.83 19.79 19.79 0 01.07 1.18 2 2 0 012.07 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z"/>
-                  </svg>
-                ),
-                bg: '#E8F5E9', color: '#2E7D32',
-                label: 'ĐIỆN THOẠI', value: '0987.654.321', sub: 'Hotline 24/7',
-                href: 'tel:0987654321',
+                icon: <img src="/icons/contact-phone.png" alt="Phone" style={{ width: 26, height: 26, objectFit: 'contain' }} />,
+                bg: 'rgba(60, 42, 33, 0.04)', color: 'var(--color-primary)',
+                label: 'ĐIỆN THOẠI', value: '0792.704.172', sub: 'Hotline 24/7',
+                href: 'tel:0792704172',
               },
               {
-                icon: (
-                  <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>
-                  </svg>
-                ),
-                bg: '#E3F2FD', color: '#1565C0',
-                label: 'ĐỊA CHỈ', value: 'Đồng Giao, Hải Dương', sub: 'Làng nghề truyền thống',
-                href: 'https://maps.google.com/?q=Làng+Nghề+Đồng+Giao',
+                icon: <img src="/icons/contact-location.png" alt="Location" style={{ width: 26, height: 26, objectFit: 'contain' }} />,
+                bg: 'rgba(60, 42, 33, 0.04)', color: 'var(--color-primary)',
+                label: 'ĐỊA CHỈ', value: 'Đội 6, Xóm 32, Hải Anh, Ninh Bình', sub: 'Vietnam',
+                href: 'https://www.google.com/maps/place/%C4%91%E1%BB%93+g%E1%BB%97+qu%E1%BB%91c+hi%E1%BB%87u/@20.2384488,106.2539941,17z/data=!3m1!4b1!4m6!3m5!1s0x313609f5045cf297:0xa39c5c6e7ae8fff7!8m2!3d20.2384488!4d106.2539941!16s%2Fg%2F11kskytt7v!18m1!1e1?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D',
               },
               {
-                icon: (
-                  <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
-                  </svg>
-                ),
-                bg: '#FFF3E0', color: '#E65100',
-                label: 'EMAIL', value: 'lienhe@doguoc.vn', sub: 'Phản hồi trong 24h',
-                href: 'mailto:lienhe@doguoc.vn',
+                icon: <img src="/icons/contact-email.png" alt="Email" style={{ width: 26, height: 26, objectFit: 'contain' }} />,
+                bg: 'rgba(60, 42, 33, 0.04)', color: 'var(--color-primary)',
+                label: 'EMAIL', value: 'Dogoxuanay4920@gmail.com', sub: 'Phản hồi trong 24h',
+                href: 'mailto:Dogoxuanay4920@gmail.com',
               },
               {
-                icon: (
-                  <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/>
-                  </svg>
-                ),
-                bg: '#F3E5F5', color: '#6A1B9A',
-                label: 'GIỜ MỞ CỬA', value: '08:00 – 21:00', sub: 'Thứ 2 – Chủ Nhật',
+                icon: <img src="/icons/contact-clock.png" alt="Clock" style={{ width: 26, height: 26, objectFit: 'contain' }} />,
+                bg: 'rgba(60, 42, 33, 0.04)', color: 'var(--color-primary)',
+                label: 'GIỜ LÀM VIỆC', value: '24/24h', sub: 'Hàng ngày',
                 href: undefined,
               },
             ].map((item, i) => (
@@ -185,11 +185,17 @@ export default function ContactPage() {
                     <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><text x="3" y="24" fontSize="22" fontWeight="bold">Z</text></svg>
                     Nhắn Zalo
                   </a>
-                  <a href="mailto:lienhe@doguoc.vn" className="cp__quick-btn cp__quick-btn--mail">
+                  <a href="mailto:Dogoxuanay4920@gmail.com" className="cp__quick-btn cp__quick-btn--mail">
                     <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                       <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
                     </svg>
                     Gửi Email
+                  </a>
+                  <a href="https://www.google.com/maps/place/%C4%91%E1%BB%93+g%E1%BB%97+qu%E1%BB%91c+hi%E1%BB%87u/@20.2384488,106.2539941,17z/data=!3m1!4b1!4m6!3m5!1s0x313609f5045cf297:0xa39c5c6e7ae8fff7!8m2!3d20.2384488!4d106.2539941!16s%2Fg%2F11kskytt7v!18m1!1e1?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noreferrer" className="cp__quick-btn cp__quick-btn--map">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    Google Maps
                   </a>
                 </div>
               </>
@@ -201,7 +207,7 @@ export default function ContactPage() {
             <div className="cp__map-wrap">
               <iframe
                 title="Bản đồ Đồ Gỗ Quốc Hiệu"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3725.4820899879867!2d106.09399387499997!3d21.0580985!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3135085f6b6dc7b5%3A0xd5b8f9c5d64aef42!2zxJDhu5NuZyBLw70sIELhuq9jIE5pbmg!5e0!3m2!1svi!2svn!4v1700000000000"
+                src="https://maps.google.com/maps?q=20.2384488,106.2539941&hl=vi&z=17&output=embed"
                 width="100%" height="100%"
                 style={{ border: 0 }}
                 allowFullScreen loading="lazy"

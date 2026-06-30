@@ -9,11 +9,9 @@ import './ProductListPage.css'
 interface PaginationInfo { total: number; page: number; pages: number }
 
 const WOOD_CHIPS = [
-  { label: 'Gỗ Gụ',    color: '#5C3222' },
-  { label: 'Gỗ Hương', color: '#8B5E3C' },
-  { label: 'Gỗ Mun',   color: '#2A1810' },
-  { label: 'Gỗ Trắc',  color: '#7A3B1E' },
-  { label: 'Gỗ Gõ đỏ', color: '#9C4A2A' },
+  { label: 'Gỗ Gụ',    code: 'GU',    color: '#5C3222' },
+  { label: 'Gỗ Hương', code: 'HUONG', color: '#8B5E3C' },
+  { label: 'Gỗ Gõ',    code: 'GO',    color: '#9C6B3C' },
 ]
 
 export default function ProductListPage() {
@@ -23,11 +21,11 @@ export default function ProductListPage() {
   const [pagination, setPagination] = useState<PaginationInfo>({ total: 0, page: 1, pages: 1 })
   const [loading, setLoading]       = useState(true)
   const [sort, setSort]             = useState('newest')
-  const [activeWood, setActiveWood] = useState('')
   const [expandedCats, setExpandedCats] = useState<Set<string>>(new Set())
 
   const categoryId = searchParams.get('categoryId') ?? ''
   const parentCode = searchParams.get('parentCode') ?? ''
+  const woodCode   = searchParams.get('woodCode') ?? ''
   const page       = Number(searchParams.get('page') ?? '1')
 
   useEffect(() => {
@@ -41,16 +39,18 @@ export default function ProductListPage() {
 
   useEffect(() => {
     setLoading(true)
-    const params: Record<string, string | number> = { page, limit: 9 }
+    const params: Record<string, string | number> = { page, limit: 10 }
+    if (sort) params.sort = sort
     if (categoryId) params.categoryId = categoryId
     if (parentCode) params.categoryCode = parentCode
+    if (woodCode) params.woodCode = woodCode
     productApi.getAll(params)
       .then(r => {
         setProducts(r.data.data ?? [])
         if (r.data.pagination) setPagination(r.data.pagination)
       })
       .finally(() => setLoading(false))
-  }, [categoryId, parentCode, page])
+  }, [categoryId, parentCode, woodCode, page])
 
   const setFilter = (key: string, val: string) => {
     const next = new URLSearchParams()
@@ -79,7 +79,7 @@ export default function ProductListPage() {
             <span>Sản phẩm</span>
           </div>
           <h1>Sản phẩm Đồ Gỗ</h1>
-          <p>Khám phá bộ sưu tập nội thất cao cấp từ gỗ tự nhiên, được chế tác bởi bàn tay của những nghệ nhân mục 30 năm kinh nghiệm tại làng nghề truyền thống</p>
+          <p>Khám phá bộ sưu tập nội thất cao cấp từ gỗ tự nhiên, được chế tác bởi bàn tay của những nghệ nhân dày dạn kinh nghiệm tại làng nghề truyền thống</p>
         </div>
       </div>
 
@@ -144,9 +144,15 @@ export default function ProductListPage() {
             <div className="wood-chips">
               {WOOD_CHIPS.map(w => (
                 <button
-                  key={w.label}
-                  className={`wood-chip${activeWood === w.label ? ' active' : ''}`}
-                  onClick={() => setActiveWood(prev => prev === w.label ? '' : w.label)}
+                  key={w.code}
+                  className={`wood-chip${woodCode === w.code ? ' active' : ''}`}
+                  onClick={() => {
+                    const next = new URLSearchParams(searchParams)
+                    if (woodCode === w.code) next.delete('woodCode')
+                    else next.set('woodCode', w.code)
+                    next.set('page', '1')
+                    setSearchParams(next)
+                  }}
                 >
                   <span className="wood-chip__dot" style={{background: w.color}}/>
                   {w.label}

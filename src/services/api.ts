@@ -97,6 +97,20 @@ export const postApi = {
     api.get<ApiResponse<Post>>(`/posts/${slug}`),
 };
 
+// ── Public: Consultations ───────────────────────
+
+export const submitConsultation = (data: { name: string; phone: string; productName?: string; message?: string }) =>
+  api.post('/consultations', data).then(res => res.data);
+
+export const getConsultations = (params?: Record<string, string | number>) =>
+  api.get('/admin/consultations', { params }).then(res => res.data);
+
+export const updateConsultationStatus = (id: string, status: string) =>
+  api.put(`/admin/consultations/${id}`, { status }).then(res => res.data);
+
+export const deleteConsultation = (id: string) =>
+  api.delete(`/admin/consultations/${id}`).then(res => res.data);
+
 // ── Public: Settings ────────────────────────────
 
 export const settingApi = {
@@ -152,6 +166,9 @@ export const adminApi = {
 
     update: (id: string, data: { status?: string; adminNote?: string }) =>
       api.put<ApiResponse<Order>>(`/admin/orders/${id}`, data),
+
+    delete: (id: string) =>
+      api.delete<ApiResponse<null>>(`/admin/orders/${id}`),
   },
 
   posts: {

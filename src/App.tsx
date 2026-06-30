@@ -12,6 +12,7 @@ import AdminLayout from './pages/admin/AdminLayout'
 import AdminProductsPage from './pages/admin/AdminProductsPage'
 import AdminOrdersPage from './pages/admin/AdminOrdersPage'
 import AdminPostsPage from './pages/admin/AdminPostsPage'
+import AdminConsultationsPage from './pages/admin/AdminConsultationsPage'
 import AboutPage from './pages/AboutPage'
 import ContactPage from './pages/ContactPage'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -33,6 +34,7 @@ function App() {
         <Route path="products" element={<AdminProductsPage />} />
         <Route path="orders"   element={<AdminOrdersPage />} />
         <Route path="posts"    element={<AdminPostsPage />} />
+        <Route path="consultations" element={<AdminConsultationsPage />} />
       </Route>
 
       {/* ── Public Routes ───────────────────────── */}

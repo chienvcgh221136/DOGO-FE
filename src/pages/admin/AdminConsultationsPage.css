@@ -1,0 +1,62 @@
+.admin-consultations {
+  padding-bottom: 40px;
+}
+.status-select {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid;
+  cursor: pointer;
+  outline: none;
+}
+.status-pending {
+  background: #fff3cd;
+  color: #856404;
+  border-color: #ffe8a1;
+}
+.status-contacted {
+  background: #cce5ff;
+  color: #004085;
+  border-color: #b8daff;
+}
+.status-completed {
+  background: #d4edda;
+  color: #155724;
+  border-color: #c3e6cb;
+}
+
+/* Table styles */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+  background: white;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.admin-table th,
+.admin-table td {
+  padding: 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+.admin-table th {
+  background: var(--color-cream-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+}
+.admin-table td {
+  vertical-align: top;
+  font-size: 0.9rem;
+}
+.admin-table tr:last-child td {
+  border-bottom: none;
+}

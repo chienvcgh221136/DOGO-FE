@@ -1,23 +1,26 @@
 import { useEffect, useState } from 'react'
 import { adminApi } from '../../services/api'
 import type { Post, PostStatus } from '../../types'
+import Pagination from '../../components/Pagination'
 
 export default function AdminPostsPage() {
   const [posts, setPosts]     = useState<Post[]>([])
   const [total, setTotal]     = useState(0)
+  const [page, setPage]       = useState(1)
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
   const [formData, setFormData] = useState<Partial<Post>>({})
   const [saving, setSaving] = useState(false)
+  const LIMIT = 10
 
   const fetchPosts = () => {
     setLoading(true)
-    adminApi.posts.getAll()
+    adminApi.posts.getAll({ page, limit: LIMIT } as any)
       .then(r => { setPosts(r.data.data ?? []); setTotal(r.data.pagination?.total ?? 0) })
       .finally(() => setLoading(false))
   }
 
-  useEffect(() => { fetchPosts() }, [])
+  useEffect(() => { fetchPosts() }, [page])
 
   const toggleStatus = async (id: string, current: PostStatus) => {
     const next: PostStatus = current === 'published' ? 'draft' : 'published'
@@ -102,6 +105,16 @@ export default function AdminPostsPage() {
               <button onClick={() => deletePost(post._id, post.title)} style={{ padding: '6px 10px', background: '#fde8e8', borderRadius: 4, border: 'none', cursor: 'pointer', fontSize: '0.85rem' }}>🗑</button>
             </div>
           ))}
+          {total > LIMIT && (
+            <div style={{ padding: '16px', borderTop: '1px solid var(--color-border)' }}>
+              <Pagination
+                page={page}
+                pages={Math.ceil(total / LIMIT)}
+                total={total}
+                onPage={(p: number) => setPage(p)}
+              />
+            </div>
+          )}
         </div>
       )}
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { adminApi } from '../../services/api'
-import type { Product } from '../../types'
+import { adminApi, categoryApi } from '../../services/api'
+import type { Product, Category } from '../../types'
+import Pagination from '../../components/Pagination'
 import './AdminProductsPage.css'
 
 const fmt = (n: number) =>
@@ -12,8 +13,15 @@ const STOCK_LABELS: Record<string, { label: string; cls: string }> = {
   out_of_stock: { label: 'Hết hàng', cls: 'stock--out' },
 }
 
+const WOOD_CHIPS = [
+  { label: 'Gỗ Gụ',    code: 'GU',    color: '#5C3222' },
+  { label: 'Gỗ Hương', code: 'HUONG', color: '#8B5E3C' },
+  { label: 'Gỗ Gõ',    code: 'GO',    color: '#9C6B3C' },
+]
+
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([])
+  const [categories, setCategories] = useState<Category[]>([])
   const [total, setTotal]       = useState(0)
   const [loading, setLoading]   = useState(true)
   const [search, setSearch]     = useState('')
@@ -38,6 +46,10 @@ export default function AdminProductsPage() {
 
   useEffect(() => { fetchProducts() }, [search, status, page])
 
+  useEffect(() => {
+    categoryApi.getTree().then(r => setCategories(r.data.data ?? []))
+  }, [])
+
   const toggleStatus = async (id: string, currentStatus: string) => {
     const newStatus = currentStatus === 'published' ? 'draft' : 'published'
     await adminApi.products.update(id, { status: newStatus as any })
@@ -58,7 +70,7 @@ export default function AdminProductsPage() {
 
   const openAdd = () => {
     setFormData({
-      name: '', slug: '', shortDescription: '', description: '', status: 'draft', images: [],
+      name: '', slug: '', shortDescription: '', description: '', status: 'draft', images: [], categoryId: '',
       variants: [{ sku: `SP-${Date.now()}`, title: 'Mặc định', price: 0, stockStatus: 'in_stock', dimensions: { length: '', width: '', height: '', depth: '' } }]
     })
     setShowModal(true)
@@ -69,6 +81,15 @@ export default function AdminProductsPage() {
     if (!clone.variants || clone.variants.length === 0) {
       clone.variants = [{ sku: `SP-${Date.now()}`, title: 'Mặc định', price: 0, stockStatus: 'in_stock', dimensions: {} }]
     }
+    
+    // Strip HTML tags for the plain textarea
+    if (clone.description) {
+      clone.description = clone.description.replace(/<br\s*[\/]?>/gi, '\n').replace(/<\/p>/gi, '\n\n').replace(/<[^>]+>/g, '').trim()
+    }
+    if (clone.shortDescription) {
+      clone.shortDescription = clone.shortDescription.replace(/<br\s*[\/]?>/gi, '\n').replace(/<\/p>/gi, '\n\n').replace(/<[^>]+>/g, '').trim()
+    }
+    
     setFormData(clone)
     setShowModal(true)
   }
@@ -99,10 +120,11 @@ export default function AdminProductsPage() {
       fd.append('image', e.target.files[0])
       const res = await adminApi.media.upload(fd, 'product')
       const uploadedMedia = res.data.data as any
-      setFormData((prev: any) => ({
-        ...prev,
-        images: [{ url: uploadedMedia.url, publicId: uploadedMedia.publicId, alt: prev.name || '', isPrimary: true }]
-      }))
+      setFormData((prev: any) => {
+        const newImages = [...(prev.images || [])]
+        newImages.push({ url: uploadedMedia.url, publicId: uploadedMedia.publicId, alt: prev.name || '', isPrimary: newImages.length === 0 })
+        return { ...prev, images: newImages }
+      })
     } catch {
       alert('Upload ảnh thất bại!')
     } finally {
@@ -280,25 +302,13 @@ export default function AdminProductsPage() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="ap__pagination">
-            <span className="ap__pagination-info">
-              Hiển thị {(page-1)*LIMIT+1} - {Math.min(page*LIMIT, total)} của {total} sản phẩm
-            </span>
-            <div className="ap__pages">
-              <button className="ap__page-btn" onClick={() => setPage(p => Math.max(1, p-1))} disabled={page === 1}>‹</button>
-              {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                const pg = totalPages <= 5 ? i+1 : (page <= 3 ? i+1 : page-2+i)
-                if (pg < 1 || pg > totalPages) return null
-                return (
-                  <button key={pg} className={`ap__page-btn${page === pg ? ' active' : ''}`} onClick={() => setPage(pg)}>{pg}</button>
-                )
-              })}
-              {totalPages > 5 && page < totalPages - 2 && <span className="ap__page-dots">...</span>}
-              {totalPages > 5 && page < totalPages - 1 && (
-                <button className={`ap__page-btn${page === totalPages ? ' active' : ''}`} onClick={() => setPage(totalPages)}>{totalPages}</button>
-              )}
-              <button className="ap__page-btn" onClick={() => setPage(p => Math.min(totalPages, p+1))} disabled={page === totalPages}>›</button>
-            </div>
+          <div style={{ marginTop: 24 }}>
+            <Pagination
+              page={page}
+              pages={totalPages}
+              total={total}
+              onPage={(p: number) => setPage(p)}
+            />
           </div>
         )}
       </div>
@@ -308,78 +318,191 @@ export default function AdminProductsPage() {
         <div className="ap__modal-overlay" onClick={() => setShowModal(false)}>
           <div className="ap__modal" onClick={e => e.stopPropagation()}>
             <div className="ap__modal-header">
-              <h2>{formData._id ? 'Sửa sản phẩm' : 'Thêm sản phẩm mới'}</h2>
+              <div>
+                <h2>{formData._id ? 'Chi tiết sản phẩm' : 'Thêm sản phẩm mới'}</h2>
+                <p className="ap__modal-sub">Chỉnh sửa thông tin nghệ tác thủ công</p>
+              </div>
               <button className="ap__modal-close" onClick={() => setShowModal(false)}>✕</button>
             </div>
             <form onSubmit={handleSave} className="ap__modal-body">
               <div className="ap__form-grid">
                 {/* Left column */}
-                <div>
+                <div className="ap__form-col">
                   <div className="ap__form-group">
-                    <label>Tên sản phẩm *</label>
+                    <label>TÊN SẢN PHẨM</label>
                     <input required value={formData.name || ''} onChange={e => setFormData({ ...formData, name: e.target.value })} />
                   </div>
-                  <div className="ap__form-group">
-                    <label>Giá bán (VND) *</label>
-                    <input type="number" required value={formData.variants?.[0]?.price || ''} onChange={e => {
-                      const v = [...(formData.variants || [])]
-                      if (v[0]) v[0].price = Number(e.target.value)
-                      setFormData({ ...formData, variants: v })
-                    }} />
+                  
+                  <div className="ap__form-row-2">
+                    <div className="ap__form-group">
+                      <label>DANH MỤC</label>
+                      <select required value={formData.categoryId || ''} onChange={e => {
+                        const catId = e.target.value
+                        let selectedCat = categories.find(c => c._id === catId)
+                        let parentName = ''
+                        if (!selectedCat) {
+                          for (const c of categories) {
+                            const child = c.children?.find(ch => ch._id === catId)
+                            if (child) {
+                              selectedCat = child
+                              parentName = c.name
+                              break
+                            }
+                          }
+                        }
+                        setFormData({
+                          ...formData,
+                          categoryId: catId,
+                          categoryInfo: {
+                            ...(formData.categoryInfo || {}),
+                            name: selectedCat?.name || '',
+                            slug: selectedCat?.slug || '',
+                            parentName
+                          }
+                        })
+                      }}>
+                        <option value="">Chọn danh mục...</option>
+                        {categories.map(cat => (
+                          <optgroup key={cat._id} label={cat.name}>
+                            <option value={cat._id}>{cat.name} (Chung)</option>
+                            {cat.children?.map(child => (
+                              <option key={child._id} value={child._id}>{child.name}</option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="ap__form-group">
+                      <label>LOẠI GỖ</label>
+                      <select required value={formData.categoryInfo?.woodCode || ''} onChange={e => {
+                        const wood = WOOD_CHIPS.find(w => w.code === e.target.value)
+                        if (wood) {
+                          setFormData({
+                            ...formData,
+                            categoryInfo: {
+                              ...(formData.categoryInfo || {}),
+                              woodCode: wood.code,
+                              woodName: wood.label,
+                              woodColorHex: wood.color
+                            }
+                          })
+                        }
+                      }}>
+                        <option value="">Chọn loại gỗ...</option>
+                        {WOOD_CHIPS.map(w => (
+                          <option key={w.code} value={w.code}>{w.label}</option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
-                  <div className="ap__form-group">
-                    <label>Trạng thái</label>
-                    <select value={formData.status || 'draft'} onChange={e => setFormData({ ...formData, status: e.target.value })}>
-                      <option value="draft">Bản nháp</option>
-                      <option value="published">Đã đăng</option>
-                    </select>
-                  </div>
+
                 </div>
 
                 {/* Right column */}
-                <div>
+                <div className="ap__form-col">
                   <div className="ap__form-group">
-                    <label>Ảnh đại diện</label>
-                    <div className="ap__upload-row">
-                      <div className="ap__img-preview">
-                        {formData.images?.[0]?.url
-                          ? <img src={formData.images[0].url} alt="" />
-                          : <span>🪵</span>
-                        }
-                      </div>
-                      <div>
-                        <input type="file" accept="image/*" onChange={handleImageUpload} disabled={uploading} className="ap__file-input" />
-                        {uploading && <p style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)', marginTop: 4 }}>Đang tải ảnh...</p>}
-                      </div>
+                    <label>KÍCH THƯỚC (DÀI X RỘNG X CAO - CM)</label>
+                    <div className="ap__dims-row">
+                      {['length', 'width', 'height'].map(dim => {
+                        const labelMap = { length: 'Dài', width: 'Rộng', height: 'Cao' }
+                        const key = dim as keyof typeof labelMap
+                        return (
+                          <div key={dim} className="ap__dim-item">
+                            <input
+                              type="number"
+                              placeholder={labelMap[key]}
+                              value={formData.variants?.[0]?.dimensions?.[dim] || ''}
+                              onChange={e => {
+                                const v = [...(formData.variants || [])]
+                                if (v[0]) v[0].dimensions = { ...v[0].dimensions, [dim]: Number(e.target.value) }
+                                setFormData({ ...formData, variants: v })
+                              }}
+                            />
+                            <span className="ap__dim-sublabel">{labelMap[key].toUpperCase()}</span>
+                          </div>
+                        )
+                      })}
                     </div>
                   </div>
-                  <div className="ap__form-group">
-                    <label>Kích thước (Dài × Rộng × Cao)</label>
-                    <div className="ap__dims-row">
-                      {['length', 'width', 'height'].map(dim => (
-                        <input
-                          key={dim}
-                          type="number"
-                          placeholder={dim === 'length' ? 'Dài' : dim === 'width' ? 'Rộng' : 'Cao'}
-                          value={formData.variants?.[0]?.dimensions?.[dim] || ''}
-                          onChange={e => {
-                            const v = [...(formData.variants || [])]
-                            if (v[0]) v[0].dimensions = { ...v[0].dimensions, [dim]: Number(e.target.value) }
-                            setFormData({ ...formData, variants: v })
-                          }}
-                        />
-                      ))}
+
+                  <div className="ap__form-row-2" style={{ marginTop: 8 }}>
+                    <div className="ap__form-group">
+                      <label>GIÁ NIÊM YẾT (VNĐ)</label>
+                      <input type="number" required value={formData.variants?.[0]?.price || ''} onChange={e => {
+                        const v = [...(formData.variants || [])]
+                        if (v[0]) v[0].price = Number(e.target.value)
+                        setFormData({ ...formData, variants: v })
+                      }} />
+                    </div>
+                    <div className="ap__form-group">
+                      <label>TRẠNG THÁI</label>
+                      <select value={formData.status || 'draft'} onChange={e => setFormData({ ...formData, status: e.target.value })}>
+                        <option value="draft">Bản nháp</option>
+                        <option value="published">Đã đăng</option>
+                      </select>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="ap__form-group">
-                <label>Mô tả ngắn</label>
-                <textarea rows={2} value={formData.shortDescription || ''} onChange={e => setFormData({ ...formData, shortDescription: e.target.value })} />
+              <div className="ap__form-group" style={{ marginTop: 24 }}>
+                <label>HÌNH ẢNH ĐẠI DIỆN</label>
+                {(!formData.images || formData.images.length === 0) ? (
+                  <div className="ap__dropzone">
+                    <input type="file" accept="image/*" onChange={handleImageUpload} disabled={uploading} className="ap__dropzone-input" />
+                    <div className="ap__dropzone-placeholder">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#c59d5f', marginBottom: 8 }}>
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                      </svg>
+                      <span>Kéo thả hoặc chọn ảnh nghệ thuật</span>
+                    </div>
+                    {uploading && <div className="ap__dropzone-overlay">Đang tải ảnh...</div>}
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 8, flexWrap: 'wrap' }}>
+                    {formData.images.map((img: any, idx: number) => (
+                      <div key={idx} style={{ position: 'relative', width: 90, height: 90, flexShrink: 0, borderRadius: 6, border: '1px solid #e5dfd5', overflow: 'hidden' }}>
+                        <img src={img.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const newImgs = [...formData.images]
+                            newImgs.splice(idx, 1)
+                            setFormData({ ...formData, images: newImgs })
+                          }}
+                          style={{
+                            position: 'absolute', top: 4, right: 4, width: 22, height: 22,
+                            borderRadius: '50%', background: 'rgba(0,0,0,0.6)', color: 'white',
+                            border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center',
+                            justifyContent: 'center', fontSize: '0.7rem'
+                          }}
+                        >✕</button>
+                      </div>
+                    ))}
+                    
+                    <div className="ap__dropzone" style={{ width: 90, height: 90, minHeight: 90, flexShrink: 0 }}>
+                      <input type="file" accept="image/*" onChange={handleImageUpload} disabled={uploading} className="ap__dropzone-input" />
+                      <div className="ap__dropzone-placeholder" style={{ gap: 4 }}>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#c59d5f' }}>
+                          <line x1="12" y1="5" x2="12" y2="19"></line>
+                          <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span style={{ fontSize: '0.65rem' }}>Thêm ảnh</span>
+                      </div>
+                      {uploading && <div className="ap__dropzone-overlay" style={{ fontSize: '0.7rem' }}>...</div>}
+                    </div>
+                  </div>
+                )}
               </div>
-              <div className="ap__form-group">
-                <label>Mô tả chi tiết</label>
+
+              <div className="ap__form-group" style={{ marginTop: 24 }}>
+                <label>MÔ TẢ NGẮN</label>
+                <textarea rows={2} placeholder="Tóm tắt đặc điểm nổi bật..." value={formData.shortDescription || ''} onChange={e => setFormData({ ...formData, shortDescription: e.target.value })} />
+              </div>
+              <div className="ap__form-group" style={{ marginTop: 24 }}>
+                <label>MÔ TẢ CHI TIẾT</label>
                 <textarea rows={5} value={formData.description || ''} onChange={e => setFormData({ ...formData, description: e.target.value })} />
               </div>
 

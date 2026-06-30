@@ -14,8 +14,17 @@ export default function CartPage() {
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState(false)
   const [form, setForm] = useState<ContactInfo>({ name: '', phone: '', address: '', note: '' })
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
 
-  const total = cart?.items.reduce((s, i) => s + i.snapshot.price * i.quantity, 0) ?? 0
+  const displayItems = selectedIds.length > 0 
+    ? cart?.items.filter(i => selectedIds.includes(i._id)) || []
+    : cart?.items || []
+
+  const total = displayItems.reduce((s, i) => s + i.snapshot.price * i.quantity, 0)
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
+  }
 
   useEffect(() => {
     if (success) {
@@ -99,19 +108,32 @@ export default function CartPage() {
                 <span>Thành tiền</span>
               </div>
 
-              {cart.items.map(item => (
-                <div key={item._id} className="cart-row">
-                  <div className="cart-row__product">
-                    <div className="cart-row__img">
-                      {item.snapshot.imageUrl
-                        ? <img src={item.snapshot.imageUrl} alt={item.snapshot.name} />
-                        : <span>🪵</span>
-                      }
-                    </div>
-                    <div className="cart-row__info">
-                      <Link to={`/san-pham/${item.snapshot.slug}`} className="cart-row__name">
-                        {item.snapshot.name}
-                      </Link>
+              {cart.items.map(item => {
+                const isSelected = selectedIds.includes(item._id)
+                return (
+                  <div 
+                    key={item._id} 
+                    className={`cart-row ${isSelected ? 'cart-row--selected' : ''}`}
+                    onClick={() => toggleSelect(item._id)}
+                  >
+                    <div className="cart-row__product">
+                      <div className={`cart-row__checkbox ${isSelected ? 'checked' : ''}`}>
+                        {isSelected && <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><polyline points="20 6 9 17 4 12" /></svg>}
+                      </div>
+                      <div className="cart-row__img">
+                        {item.snapshot.imageUrl
+                          ? <img src={item.snapshot.imageUrl} alt={item.snapshot.name} />
+                          : <span>🪵</span>
+                        }
+                      </div>
+                      <div className="cart-row__info">
+                        <Link 
+                          to={`/san-pham/${item.snapshot.slug}`} 
+                          className="cart-row__name"
+                          onClick={e => e.stopPropagation()}
+                        >
+                          {item.snapshot.name}
+                        </Link>
                       {item.snapshot.woodName && (
                         <p className="cart-row__wood">Gỗ: {item.snapshot.woodName}</p>
                       )}
@@ -119,7 +141,7 @@ export default function CartPage() {
                     </div>
                   </div>
 
-                  <div className="cart-row__qty">
+                  <div className="cart-row__qty" onClick={e => e.stopPropagation()}>
                     <button
                       className="qty-btn"
                       onClick={() => updateItem(item._id, item.quantity - 1)}
@@ -137,7 +159,7 @@ export default function CartPage() {
                     <div className="cart-row__unit">{fmt(item.snapshot.price)} / sản phẩm</div>
                     <button
                       className="cart-row__remove"
-                      onClick={() => removeItem(item._id)}
+                      onClick={(e) => { e.stopPropagation(); removeItem(item._id); }}
                       title="Xóa"
                     >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -149,7 +171,7 @@ export default function CartPage() {
                     </button>
                   </div>
                 </div>
-              ))}
+              )})}
             </div>
           </div>
 

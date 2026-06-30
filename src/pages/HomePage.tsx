@@ -6,10 +6,9 @@ import ProductCard from '../components/ProductCard'
 import './HomePage.css'
 
 const WOOD_MATERIALS = [
-  { name: 'Gỗ Gụ', color: '#5C3222', desc: 'Gỗ quý hiếm, vân gỗ tinh tế, bền đẹp theo thời gian' },
-  { name: 'Gỗ Hương', color: '#8B5E3C', desc: 'Hương thơm tự nhiên, màu sắc ấm áp, cao quý' },
-  { name: 'Gỗ Gõ', color: '#9C6B3C', desc: 'Cứng chắc, chịu lực tốt, phù hợp đồ nội thất lớn' },
-  { name: 'Gỗ Óc Chó', color: '#4A3728', desc: 'Vân gỗ độc đáo, sang trọng, phong cách hiện đại' },
+  { name: 'Gỗ Gụ', code: 'GU', color: '#5C3222', desc: 'Gỗ quý hiếm, vân gỗ tinh tế, bền đẹp theo thời gian' },
+  { name: 'Gỗ Hương', code: 'HUONG', color: '#8B5E3C', desc: 'Hương thơm tự nhiên, màu sắc ấm áp, cao quý' },
+  { name: 'Gỗ Gõ', code: 'GO', color: '#9C6B3C', desc: 'Cứng chắc, chịu lực tốt, phù hợp đồ nội thất lớn' },
 ]
 
 export default function HomePage() {
@@ -37,7 +36,7 @@ export default function HomePage() {
         </div>
         <div className="hero__overlay"/>
         <div className="hero__content container">
-          <p className="hero__eyebrow">Thương hiệu uy tín · Thành lập 1995</p>
+          <p className="hero__eyebrow">Thương hiệu uy tín · Tinh hoa làng nghề</p>
           <h1 className="hero__title">Đồ Gỗ<br/>Quốc Hiệu</h1>
           <p className="hero__sub">Tinh hoa gỗ Việt · Nét đẹp truyền thống</p>
           <div className="hero__actions">
@@ -51,10 +50,10 @@ export default function HomePage() {
       <section className="features">
         <div className="container features__grid">
           {[
-            { icon: '🌿', title: 'Gỗ tự nhiên nguyên khối', sub: 'Gỗ Gụ, Hương, Gõ chính hãng' },
-            { icon: '✂️', title: 'Chạm khắc thủ công', sub: 'Nghệ nhân 30+ năm kinh nghiệm' },
-            { icon: '🚚', title: 'Giao hàng toàn quốc', sub: 'Đóng gói cẩn thận, an toàn' },
-            { icon: '📐', title: 'Đặt theo yêu cầu', sub: 'Thiết kế riêng theo số đo' },
+            { icon: <img src="/icons/feature-wood.png" alt="Wood" style={{ width: 42, height: 42, objectFit: 'contain' }} />, title: 'Gỗ tự nhiên nguyên khối', sub: 'Gỗ Gụ, Hương, Gõ chính hãng' },
+            { icon: <img src="/icons/feature-carved.png" alt="Carved" style={{ width: 42, height: 42, objectFit: 'contain' }} />, title: 'Chạm khắc thủ công', sub: 'Nghệ nhân dày dạn kinh nghiệm' },
+            { icon: <img src="/icons/feature-delivery.png" alt="Delivery" style={{ width: 42, height: 42, objectFit: 'contain' }} />, title: 'Giao hàng toàn quốc', sub: 'Đóng gói cẩn thận, an toàn' },
+            { icon: <img src="/icons/feature-custom.png" alt="Custom" style={{ width: 42, height: 42, objectFit: 'contain' }} />, title: 'Đặt theo yêu cầu', sub: 'Thiết kế riêng theo số đo' },
           ].map((f, i) => (
             <div key={i} className="features__item">
               <div className="features__icon">{f.icon}</div>
@@ -117,7 +116,7 @@ export default function HomePage() {
       <section className="section-wood">
         <div className="container">
           <div className="section-title text-center" style={{color:'var(--color-cream)'}}>
-            <p className="section-label" style={{textAlign:'center', color:'var(--color-accent)'}}>Nguyên liệu trần quý</p>
+            <p className="section-label" style={{textAlign:'center', color:'var(--color-accent)'}}>Nguyên liệu trân quý</p>
             <h2 style={{color:'var(--color-cream)'}}>Chất liệu gỗ tự nhiên nguyên khối</h2>
             <p style={{color:'rgba(245,239,230,.55)', maxWidth:540, margin:'12px auto 0'}}>
               Chúng tôi chỉ sử dụng những loại gỗ quý hiếm, được khai thác và chế tác theo quy trình nghiêm ngặt
@@ -125,13 +124,13 @@ export default function HomePage() {
           </div>
           <div className="wood-grid">
             {WOOD_MATERIALS.map((w, i) => (
-              <div key={i} className="wood-card">
+              <Link to={`/san-pham?woodCode=${w.code}`} key={i} className="wood-card">
                 <div className="wood-card__swatch" style={{background:w.color}}/>
                 <div className="wood-card__info">
                   <div className="wood-card__name">{w.name}</div>
                   <div className="wood-card__desc">{w.desc}</div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>

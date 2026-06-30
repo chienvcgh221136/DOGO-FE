@@ -56,9 +56,28 @@
   align-items: center;
   gap: 16px;
   transition: background 0.2s;
+  cursor: pointer;
 }
 .cart-row:last-child { border-bottom: none; }
 .cart-row:hover { background: var(--color-cream-xs); }
+.cart-row--selected { background: #fdfaf5; } /* slight tint for selected */
+
+.cart-row__checkbox {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #d4c8b8;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  background: white;
+  flex-shrink: 0;
+}
+.cart-row__checkbox.checked {
+  background: #3c2a21; /* primary color */
+  border-color: #3c2a21;
+}
 
 /* Product cell */
 .cart-row__product {
