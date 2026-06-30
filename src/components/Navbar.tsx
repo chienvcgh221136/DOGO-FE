@@ -44,31 +44,18 @@ export default function Navbar() {
               Sản phẩm <span className="dropdown-arrow">▾</span>
             </NavLink>
             <div className="navbar__dropdown-menu">
-              {categories.map(cat => (
-                <div key={cat._id} className="dropdown-group">
+              <div className="dropdown-grid">
+                {categories.map(cat => (
                   <Link
+                    key={cat._id}
                     to={`/san-pham?parentCode=${cat.code}`}
                     className="dropdown-parent"
                     onClick={() => setMenuOpen(false)}
                   >
                     {cat.name}
                   </Link>
-                  {cat.children?.map(child => (
-                    <Link
-                      key={child._id}
-                      to={`/san-pham?categoryId=${child._id}`}
-                      className="dropdown-child"
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      <span
-                        className="dropdown-child__dot"
-                        style={{ background: child.woodMaterialInfo?.colorHex || '#888' }}
-                      />
-                      {child.name}
-                    </Link>
-                  ))}
-                </div>
-              ))}
+                ))}
+              </div>
               <Link to="/san-pham" className="dropdown-all" onClick={() => setMenuOpen(false)}>
                 Xem tất cả sản phẩm →
               </Link>

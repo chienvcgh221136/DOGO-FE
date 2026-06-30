@@ -123,6 +123,16 @@ export default function ProductDetailPage() {
               <span className="sep">/</span>
             </>
           )}
+          {product.categoryInfo?.name && (
+            <>
+              <Link to={`/san-pham`}>
+                {product.categoryInfo.name.startsWith((product.categoryInfo.parentName || '') + ' - ') 
+                  ? product.categoryInfo.name.replace((product.categoryInfo.parentName || '') + ' - ', '') 
+                  : product.categoryInfo.name}
+              </Link>
+              <span className="sep">/</span>
+            </>
+          )}
           <span>{product.name}</span>
         </nav>
 
@@ -174,7 +184,10 @@ export default function ProductDetailPage() {
                 />
                 <span>{product.categoryInfo.woodName}</span>
                 {product.categoryInfo.parentName && (
-                  <span className="pdp__cat-sep">— {product.categoryInfo.parentName}</span>
+                  <span className="pdp__cat-sep">• {product.categoryInfo.parentName}</span>
+                )}
+                {product.categoryInfo.name && (
+                  <span className="pdp__cat-sep">• {product.categoryInfo.name.startsWith(product.categoryInfo.parentName + ' - ') ? product.categoryInfo.name.replace(product.categoryInfo.parentName + ' - ', '') : product.categoryInfo.name}</span>
                 )}
               </div>
             )}

@@ -104,38 +104,40 @@ export default function ProductListPage() {
               Tất cả sản phẩm
             </button>
 
-            {categories.map(parent => (
-              <div key={parent._id} className="sidebar-group">
-                <button
-                  className={`sidebar-parent${parentCode === parent.code ? ' active' : ''}`}
-                  onClick={() => {
-                    setFilter('parentCode', parent.code)
-                    toggleCat(parent._id)
-                  }}
-                >
-                  <span>{parent.name}</span>
-                  <svg
-                    className={`sidebar-arrow${expandedCats.has(parent._id) ? ' open' : ''}`}
-                    width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                  >
-                    <polyline points="6 9 12 15 18 9"/>
-                  </svg>
-                </button>
-                {expandedCats.has(parent._id) && parent.children && parent.children.map(child => (
-                  <button
-                    key={child._id}
-                    className={`sidebar-child${categoryId === child._id ? ' active' : ''}`}
-                    onClick={() => setFilter('categoryId', child._id)}
-                  >
-                    <span
-                      className="sidebar-child__dot"
-                      style={{ background: child.woodMaterialInfo?.colorHex || '#888' }}
-                    />
-                    {child.name}
-                  </button>
-                ))}
-              </div>
-            ))}
+            <div className="sidebar-scrollable">
+              {categories.map(parent => (
+                <div key={parent._id} className="sidebar-group">
+                  <div className={`sidebar-parent${parentCode === parent.code ? ' active' : ''}`}>
+                    <button
+                      className="sidebar-parent__text"
+                      onClick={() => setFilter('parentCode', parent.code)}
+                    >
+                      {parent.name}
+                    </button>
+                    <button
+                      className="sidebar-parent__toggle"
+                      onClick={() => toggleCat(parent._id)}
+                    >
+                      <svg
+                        className={`sidebar-arrow${expandedCats.has(parent._id) ? ' open' : ''}`}
+                        width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                      >
+                        <polyline points="6 9 12 15 18 9"/>
+                      </svg>
+                    </button>
+                  </div>
+                  {expandedCats.has(parent._id) && parent.children && parent.children.map(child => (
+                    <button
+                      key={child._id}
+                      className={`sidebar-child${categoryId === child._id ? ' active' : ''}`}
+                      onClick={() => setFilter('categoryId', child._id)}
+                    >
+                      {child.name.startsWith(parent.name + ' - ') ? child.name.replace(parent.name + ' - ', '') : child.name}
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Wood material chips */}

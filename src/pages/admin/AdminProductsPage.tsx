@@ -30,7 +30,7 @@ export default function AdminProductsPage() {
   const LIMIT = 10
 
   const [showModal, setShowModal] = useState(false)
-  const [formData, setFormData]   = useState<any>({ variants: [{ dimensions: {} }], images: [] })
+  const [formData, setFormData]   = useState<any>({ variants: [{ dimensions: {} }], images: [], tempParentId: '' })
   const [saving, setSaving]       = useState(false)
   const [uploading, setUploading] = useState(false)
 
@@ -70,7 +70,7 @@ export default function AdminProductsPage() {
 
   const openAdd = () => {
     setFormData({
-      name: '', slug: '', shortDescription: '', description: '', status: 'draft', images: [], categoryId: '',
+      name: '', slug: '', shortDescription: '', description: '', status: 'draft', images: [], categoryId: '', tempParentId: '',
       variants: [{ sku: `SP-${Date.now()}`, title: 'Mặc định', price: 0, stockStatus: 'in_stock', dimensions: { length: '', width: '', height: '', depth: '' } }]
     })
     setShowModal(true)
@@ -89,6 +89,14 @@ export default function AdminProductsPage() {
     if (clone.shortDescription) {
       clone.shortDescription = clone.shortDescription.replace(/<br\s*[\/]?>/gi, '\n').replace(/<\/p>/gi, '\n\n').replace(/<[^>]+>/g, '').trim()
     }
+    
+    // Find parent category ID
+    let pId = ''
+    if (clone.categoryId) {
+      const pCat = categories.find(c => c._id === clone.categoryId || c.children?.some(ch => ch._id === clone.categoryId))
+      if (pCat) pId = pCat._id
+    }
+    clone.tempParentId = pId
     
     setFormData(clone)
     setShowModal(true)
@@ -335,21 +343,29 @@ export default function AdminProductsPage() {
                   
                   <div className="ap__form-row-2">
                     <div className="ap__form-group">
-                      <label>DANH MỤC</label>
-                      <select required value={formData.categoryId || ''} onChange={e => {
+                      <label>NHÓM SẢN PHẨM</label>
+                      <select required value={formData.tempParentId || ''} onChange={e => {
+                        setFormData({ ...formData, tempParentId: e.target.value, categoryId: '', categoryInfo: { ...formData.categoryInfo, parentName: '' } as any })
+                      }}>
+                        <option value="">Chọn nhóm...</option>
+                        {categories.map(cat => (
+                          <option key={cat._id} value={cat._id}>{cat.name}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="ap__form-group">
+                      <label>KIỂU DÁNG</label>
+                      <select required disabled={!formData.tempParentId} value={formData.categoryId || ''} onChange={e => {
                         const catId = e.target.value
-                        let selectedCat = categories.find(c => c._id === catId)
+                        let selectedCat = undefined
                         let parentName = ''
-                        if (!selectedCat) {
-                          for (const c of categories) {
-                            const child = c.children?.find(ch => ch._id === catId)
-                            if (child) {
-                              selectedCat = child
-                              parentName = c.name
-                              break
-                            }
-                          }
+                        const parentCat = categories.find(c => c._id === formData.tempParentId)
+                        if (parentCat) {
+                          selectedCat = parentCat.children?.find(ch => ch._id === catId)
+                          parentName = parentCat.name
                         }
+                        
                         setFormData({
                           ...formData,
                           categoryId: catId,
@@ -361,15 +377,18 @@ export default function AdminProductsPage() {
                           }
                         })
                       }}>
-                        <option value="">Chọn danh mục...</option>
-                        {categories.map(cat => (
-                          <optgroup key={cat._id} label={cat.name}>
-                            <option value={cat._id}>{cat.name} (Chung)</option>
-                            {cat.children?.map(child => (
-                              <option key={child._id} value={child._id}>{child.name}</option>
-                            ))}
-                          </optgroup>
-                        ))}
+                        <option value="">Chọn kiểu dáng...</option>
+                        {(() => {
+                          const parentCat = categories.find(c => c._id === formData.tempParentId)
+                          return parentCat?.children?.map(child => {
+                            const displayName = child.name.startsWith(parentCat.name + ' - ')
+                              ? child.name.replace(parentCat.name + ' - ', '')
+                              : child.name
+                            return (
+                              <option key={child._id} value={child._id}>{displayName}</option>
+                            )
+                          })
+                        })()}
                       </select>
                     </div>
                     <div className="ap__form-group">
