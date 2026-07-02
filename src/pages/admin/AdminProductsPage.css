@@ -493,6 +493,58 @@
   margin-top: 12px;
 }
 
+/* ── Variants ─────────────── */
+.ap__variants-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ap__variant-block {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  position: relative;
+}
+.ap__variant-block-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  border-bottom: 1px dashed var(--color-border);
+  padding-bottom: 8px;
+}
+.ap__variant-index {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+.ap__btn-remove-variant {
+  font-size: 0.8rem;
+  color: #dc3545;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.ap__btn-remove-variant:hover {
+  text-decoration: underline;
+}
+.ap__btn-add-variant {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: transparent;
+  border: 1px solid var(--color-primary);
+  padding: 4px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.ap__btn-add-variant:hover {
+  background: var(--color-primary);
+  color: white;
+}
+
 /* ── Mobile ─────────────── */
 @media (max-width: 768px) {
   .ap__form-grid { grid-template-columns: 1fr; }

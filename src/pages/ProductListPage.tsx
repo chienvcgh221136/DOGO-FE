@@ -9,9 +9,9 @@ import './ProductListPage.css'
 interface PaginationInfo { total: number; page: number; pages: number }
 
 const WOOD_CHIPS = [
-  { label: 'Gỗ Gụ',    code: 'GU',    color: '#5C3222' },
-  { label: 'Gỗ Hương', code: 'HUONG', color: '#8B5E3C' },
-  { label: 'Gỗ Gõ',    code: 'GO',    color: '#9C6B3C' },
+  { label: 'Gỗ Gụ',    code: 'GU',    color: '#211512' },
+  { label: 'Gỗ Hương', code: 'HUONG', color: '#8F3114' },
+  { label: 'Gỗ Gõ',    code: 'GO',    color: '#D29557' },
 ]
 
 export default function ProductListPage() {

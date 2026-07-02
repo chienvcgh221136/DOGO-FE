@@ -22,6 +22,8 @@ export default function ProductDetailPage() {
   const [added, setAdded]             = useState(false)
   const [showContact, setShowContact] = useState(false)
   const [showDimensions, setShowDimensions] = useState(false)
+  const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next')
+  const [lightboxOpen, setLightboxOpen] = useState(false)
 
   // Consultation form state
   const [consultForm, setConsultForm] = useState({ name: '', phone: '', message: '' })
@@ -142,13 +144,26 @@ export default function ProductDetailPage() {
             <div className="pdp__gallery-main">
               {product.images.length > 0 ? (
                 <>
-                  <img src={product.images[activeImg]?.url} alt={product.name} />
+                  <img
+                    key={activeImg}
+                    src={product.images[activeImg]?.url}
+                    alt={product.name}
+                    className={`slide-${slideDirection}`}
+                    onClick={() => setLightboxOpen(true)}
+                    style={{ cursor: 'zoom-in' }}
+                  />
                   {product.images.length > 1 && (
                     <>
-                      <button className="pdp__gallery-nav prev" onClick={() => setActiveImg(p => p === 0 ? product.images.length - 1 : p - 1)}>
+                      <button className="pdp__gallery-nav prev" onClick={() => {
+                        setSlideDirection('prev')
+                        setActiveImg(p => p === 0 ? product.images.length - 1 : p - 1)
+                      }}>
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
                       </button>
-                      <button className="pdp__gallery-nav next" onClick={() => setActiveImg(p => p === product.images.length - 1 ? 0 : p + 1)}>
+                      <button className="pdp__gallery-nav next" onClick={() => {
+                        setSlideDirection('next')
+                        setActiveImg(p => p === product.images.length - 1 ? 0 : p + 1)
+                      }}>
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                       </button>
                     </>
@@ -159,14 +174,17 @@ export default function ProductDetailPage() {
               )}
             </div>
             {product.images.length > 1 && (
-              <div className="pdp__thumbs">
+              <div className="pdp__gallery-thumbs">
                 {product.images.map((img, i) => (
                   <button
                     key={i}
-                    className={`pdp__thumb${i === activeImg ? ' active' : ''}`}
-                    onClick={() => setActiveImg(i)}
+                    className={`pdp__thumb ${i === activeImg ? 'active' : ''}`}
+                    onClick={() => {
+                      setSlideDirection(i > activeImg ? 'next' : 'prev')
+                      setActiveImg(i)
+                    }}
                   >
-                    <img src={img.url} alt={img.alt || `Ảnh ${i+1}`} />
+                    <img src={img.url} alt="" />
                   </button>
                 ))}
               </div>
@@ -397,6 +415,39 @@ export default function ProductDetailPage() {
           </div>
         </div>
       )}
+      {/* Lightbox Modal */}
+      {lightboxOpen && product.images.length > 0 && (
+        <div className="pdp__lightbox" onClick={() => setLightboxOpen(false)}>
+          <button className="pdp__lightbox-close" onClick={() => setLightboxOpen(false)}>×</button>
+          <img
+            key={activeImg}
+            src={product.images[activeImg]?.url}
+            alt={product.name}
+            className={`slide-${slideDirection}`}
+            onClick={(e) => e.stopPropagation()}
+          />
+          
+          {product.images.length > 1 && (
+            <>
+              <button className="pdp__lightbox-nav prev" onClick={(e) => {
+                e.stopPropagation()
+                setSlideDirection('prev')
+                setActiveImg(p => p === 0 ? product.images.length - 1 : p - 1)
+              }}>
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <button className="pdp__lightbox-nav next" onClick={(e) => {
+                e.stopPropagation()
+                setSlideDirection('next')
+                setActiveImg(p => p === product.images.length - 1 ? 0 : p + 1)
+              }}>
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
     </div>
   )
 }

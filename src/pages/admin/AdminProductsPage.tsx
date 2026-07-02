@@ -14,9 +14,9 @@ const STOCK_LABELS: Record<string, { label: string; cls: string }> = {
 }
 
 const WOOD_CHIPS = [
-  { label: 'Gỗ Gụ',    code: 'GU',    color: '#5C3222' },
-  { label: 'Gỗ Hương', code: 'HUONG', color: '#8B5E3C' },
-  { label: 'Gỗ Gõ',    code: 'GO',    color: '#9C6B3C' },
+  { label: 'Gỗ Gụ',    code: 'GU',    color: '#211512' },
+  { label: 'Gỗ Hương', code: 'HUONG', color: '#8F3114' },
+  { label: 'Gỗ Gõ',    code: 'GO',    color: '#D29557' },
 ]
 
 export default function AdminProductsPage() {
@@ -415,51 +415,88 @@ export default function AdminProductsPage() {
                     </div>
                   </div>
 
+                  <div className="ap__form-group" style={{ marginTop: 24 }}>
+                    <label>TRẠNG THÁI HIỂN THỊ</label>
+                    <select value={formData.status || 'draft'} onChange={e => setFormData({ ...formData, status: e.target.value })}>
+                      <option value="draft">Bản nháp (Chưa bán)</option>
+                      <option value="published">Đã đăng (Đang bán)</option>
+                    </select>
+                  </div>
                 </div>
 
                 {/* Right column */}
                 <div className="ap__form-col">
-                  <div className="ap__form-group">
-                    <label>KÍCH THƯỚC (DÀI X RỘNG X CAO - CM)</label>
-                    <div className="ap__dims-row">
-                      {['length', 'width', 'height'].map(dim => {
-                        const labelMap = { length: 'Dài', width: 'Rộng', height: 'Cao' }
-                        const key = dim as keyof typeof labelMap
-                        return (
-                          <div key={dim} className="ap__dim-item">
-                            <input
-                              type="number"
-                              placeholder={labelMap[key]}
-                              value={formData.variants?.[0]?.dimensions?.[dim] || ''}
-                              onChange={e => {
-                                const v = [...(formData.variants || [])]
-                                if (v[0]) v[0].dimensions = { ...v[0].dimensions, [dim]: Number(e.target.value) }
-                                setFormData({ ...formData, variants: v })
-                              }}
-                            />
-                            <span className="ap__dim-sublabel">{labelMap[key].toUpperCase()}</span>
-                          </div>
-                        )
-                      })}
-                    </div>
+                  <div className="ap__variants-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                    <label style={{ margin: 0 }}>KÍCH THƯỚC & GIÁ (BIẾN THỂ)</label>
+                    <button type="button" className="ap__btn-add-variant" onClick={() => {
+                      const v = [...(formData.variants || [])]
+                      v.push({ sku: 'VAR-' + Date.now().toString(), price: 0, stock: 99, sizeLabel: '', dimensions: { length: 0, width: 0, height: 0 }, isAvailable: true })
+                      setFormData({ ...formData, variants: v })
+                    }}>
+                      + Thêm kích thước
+                    </button>
                   </div>
 
-                  <div className="ap__form-row-2" style={{ marginTop: 8 }}>
-                    <div className="ap__form-group">
-                      <label>GIÁ NIÊM YẾT (VNĐ)</label>
-                      <input type="number" required value={formData.variants?.[0]?.price || ''} onChange={e => {
-                        const v = [...(formData.variants || [])]
-                        if (v[0]) v[0].price = Number(e.target.value)
-                        setFormData({ ...formData, variants: v })
-                      }} />
-                    </div>
-                    <div className="ap__form-group">
-                      <label>TRẠNG THÁI</label>
-                      <select value={formData.status || 'draft'} onChange={e => setFormData({ ...formData, status: e.target.value })}>
-                        <option value="draft">Bản nháp</option>
-                        <option value="published">Đã đăng</option>
-                      </select>
-                    </div>
+                  <div className="ap__variants-list">
+                    {(formData.variants || []).map((variant: any, index: number) => (
+                      <div key={index} className="ap__variant-block">
+                        <div className="ap__variant-block-header">
+                          <span className="ap__variant-index">Kích thước {index + 1}</span>
+                          {(formData.variants || []).length > 1 && (
+                            <button type="button" className="ap__btn-remove-variant" onClick={() => {
+                              const v = [...(formData.variants || [])]
+                              v.splice(index, 1)
+                              setFormData({ ...formData, variants: v })
+                            }}>
+                              Xóa
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="ap__form-group">
+                          <label>TÊN PHÂN LOẠI (VD: 1m4, Cỡ vừa)</label>
+                          <input type="text" placeholder="Để trống nếu chỉ có 1 cỡ" value={variant.sizeLabel || ''} onChange={e => {
+                            const v = [...(formData.variants || [])]
+                            v[index].sizeLabel = e.target.value
+                            setFormData({ ...formData, variants: v })
+                          }} />
+                        </div>
+
+                        <div className="ap__form-group">
+                          <label>KÍCH THƯỚC (DÀI X RỘNG X CAO - CM)</label>
+                          <div className="ap__dims-row">
+                            {['length', 'width', 'height'].map(dim => {
+                              const labelMap = { length: 'Dài', width: 'Rộng', height: 'Cao' }
+                              const key = dim as keyof typeof labelMap
+                              return (
+                                <div key={dim} className="ap__dim-item">
+                                  <input
+                                    type="number"
+                                    placeholder={labelMap[key]}
+                                    value={variant.dimensions?.[dim] || ''}
+                                    onChange={e => {
+                                      const v = [...(formData.variants || [])]
+                                      v[index].dimensions = { ...v[index].dimensions, [dim]: Number(e.target.value) }
+                                      setFormData({ ...formData, variants: v })
+                                    }}
+                                  />
+                                  <span className="ap__dim-sublabel">{labelMap[key].toUpperCase()}</span>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        </div>
+
+                        <div className="ap__form-group">
+                          <label>GIÁ NIÊM YẾT (VNĐ)</label>
+                          <input type="number" required value={variant.price || ''} onChange={e => {
+                            const v = [...(formData.variants || [])]
+                            v[index].price = Number(e.target.value)
+                            setFormData({ ...formData, variants: v })
+                          }} />
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>

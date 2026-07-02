@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { adminApi } from '../../services/api'
 import type { Post, PostStatus } from '../../types'
 import Pagination from '../../components/Pagination'
+import './AdminProductsPage.css'
 
 export default function AdminPostsPage() {
   const [posts, setPosts]     = useState<Post[]>([])
@@ -100,9 +101,26 @@ export default function AdminPostsPage() {
               >
                 {post.status === 'published' ? '✓ Đã đăng' : '◌ Nháp'}
               </button>
-              <button onClick={() => openEdit(post)} style={{ padding: '6px 10px', background: 'var(--color-cream-dk)', borderRadius: 4, border: 'none', cursor: 'pointer', fontSize: '0.85rem' }}>✏️</button>
-              <a href={`/tin-tuc/${post.slug}`} target="_blank" rel="noreferrer" style={{ padding: '6px 10px', background: 'var(--color-cream-dk)', borderRadius: 4, fontSize: '0.85rem' }}>👁</a>
-              <button onClick={() => deletePost(post._id, post.title)} style={{ padding: '6px 10px', background: '#fde8e8', borderRadius: 4, border: 'none', cursor: 'pointer', fontSize: '0.85rem' }}>🗑</button>
+              <div className="ap__actions">
+                <button className="ap__action-btn" onClick={() => openEdit(post)} title="Sửa">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                  </svg>
+                </button>
+                <a className="ap__action-btn" href={`/tin-tuc/${post.slug}`} target="_blank" rel="noreferrer" title="Xem">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </a>
+                <button className="ap__action-btn ap__action-btn--del" onClick={() => deletePost(post._id, post.title)} title="Xóa">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6l-1 14H6L5 6"/>
+                    <path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/>
+                  </svg>
+                </button>
+              </div>
             </div>
           ))}
           {total > LIMIT && (

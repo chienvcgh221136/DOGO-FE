@@ -6,9 +6,9 @@ import ProductCard from '../components/ProductCard'
 import './HomePage.css'
 
 const WOOD_MATERIALS = [
-  { name: 'Gỗ Gụ', code: 'GU', color: '#5C3222', desc: 'Gỗ quý hiếm, vân gỗ tinh tế, bền đẹp theo thời gian' },
-  { name: 'Gỗ Hương', code: 'HUONG', color: '#8B5E3C', desc: 'Hương thơm tự nhiên, màu sắc ấm áp, cao quý' },
-  { name: 'Gỗ Gõ', code: 'GO', color: '#9C6B3C', desc: 'Cứng chắc, chịu lực tốt, phù hợp đồ nội thất lớn' },
+  { name: 'Gỗ Gụ', code: 'GU', color: '#211512', desc: 'Gỗ quý hiếm, vân gỗ tinh tế, bền đẹp theo thời gian' },
+  { name: 'Gỗ Hương', code: 'HUONG', color: '#8F3114', desc: 'Hương thơm tự nhiên, màu sắc ấm áp, cao quý' },
+  { name: 'Gỗ Gõ', code: 'GO', color: '#D29557', desc: 'Cứng chắc, chịu lực tốt, phù hợp đồ nội thất lớn' },
 ]
 
 export default function HomePage() {

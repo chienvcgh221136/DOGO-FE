@@ -51,7 +51,7 @@
   --transition-slow: 0.4s ease;
 
   /* ── Layout ──────────────────────────────── */
-  --max-width: 1200px;
+  --max-width: 100%;
   --navbar-h: 72px;
 }
 
@@ -156,6 +156,7 @@ section,
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   padding: 12px 28px;
   border-radius: var(--radius-sm);
