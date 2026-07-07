@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { orderApi } from '../services/api'
+import { submitConsultation } from '../services/api'
 import { IconCheckCircle } from '../components/SvgIcon'
 import './ContactPage.css'
 
@@ -29,11 +29,10 @@ export default function ContactPage() {
       if (form.email) noteParts.push(`[Email: ${form.email}]`)
       if (form.message) noteParts.push(form.message)
       
-      await orderApi.create({
+      await submitConsultation({
         name: form.name,
         phone: form.phone,
-        address: '',
-        note: noteParts.join('\n') || 'Yêu cầu tư vấn chung',
+        message: noteParts.join('\n') || 'Yêu cầu tư vấn chung',
       })
       setSent(true)
     } catch (err) {
