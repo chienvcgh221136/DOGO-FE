@@ -29,6 +29,11 @@ export default function AdminPostsPage() {
     fetchPosts()
   }
 
+  const toggleFeatured = async (id: string, currentFeatured: boolean) => {
+    await adminApi.posts.update(id, { isFeatured: !currentFeatured })
+    fetchPosts()
+  }
+
   const deletePost = async (id: string, title: string) => {
     if (!confirm(`Xóa bài viết "${title}"?`)) return
     await adminApi.posts.delete(id)
@@ -101,6 +106,16 @@ export default function AdminPostsPage() {
               >
                 {post.status === 'published' ? '✓ Đã đăng' : '◌ Nháp'}
               </button>
+              <button
+                onClick={() => toggleFeatured(post._id, !!post.isFeatured)}
+                title={post.isFeatured ? 'Bỏ nổi bật' : 'Đánh dấu nổi bật'}
+                style={{
+                  background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.2rem',
+                  color: post.isFeatured ? '#f5a623' : '#ccc', padding: 4
+                }}
+              >
+                {post.isFeatured ? '★' : '☆'}
+              </button>
               <div className="ap__actions">
                 <button className="ap__action-btn" onClick={() => openEdit(post)} title="Sửa">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -158,6 +173,10 @@ export default function AdminPostsPage() {
               <div className="form-group" style={{ marginBottom: 12 }}>
                 <label className="form-label">Danh mục (Tag)</label>
                 <input className="form-control" value={formData.categoryTag || ''} onChange={e => setFormData({...formData, categoryTag: e.target.value})} style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: 4 }} />
+              </div>
+              <div className="form-group" style={{ marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <input type="checkbox" id="isFeatured" checked={!!formData.isFeatured} onChange={e => setFormData({...formData, isFeatured: e.target.checked})} />
+                <label htmlFor="isFeatured" className="form-label" style={{ margin: 0 }}>Đánh dấu bài viết nổi bật</label>
               </div>
               <div className="form-group" style={{ marginBottom: 12 }}>
                 <label className="form-label">Mô tả ngắn</label>

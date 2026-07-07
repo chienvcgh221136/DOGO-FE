@@ -134,3 +134,43 @@
   font-weight: 700;
   color: var(--color-primary);
 }
+
+/* ── List View Overrides ───────── */
+.plp__grid--list .pcard {
+  flex-direction: row;
+}
+.plp__grid--list .pcard__img-wrap {
+  width: 280px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--color-border);
+}
+.plp__grid--list .pcard__body {
+  justify-content: center;
+  padding: 24px;
+}
+.plp__grid--list .pcard__name {
+  font-size: 1.25rem;
+}
+.plp__grid--list .pcard__desc {
+  -webkit-line-clamp: 3;
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
+.plp__grid--list .pcard__footer {
+  margin-top: 16px;
+  padding-top: 16px;
+}
+
+@media (max-width: 640px) {
+  .plp__grid--list .pcard {
+    flex-direction: column;
+  }
+  .plp__grid--list .pcard__img-wrap {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .plp__grid--list .pcard__body {
+    padding: 16px;
+  }
+}

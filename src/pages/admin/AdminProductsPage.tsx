@@ -56,6 +56,11 @@ export default function AdminProductsPage() {
     fetchProducts()
   }
 
+  const toggleFeatured = async (id: string, currentFeatured: boolean) => {
+    await adminApi.products.update(id, { isFeatured: !currentFeatured } as any)
+    fetchProducts()
+  }
+
   const updateStockStatus = async (id: string, product: Product, newStockStatus: string) => {
     const updatedVariants = product.variants.map(v => ({ ...v, stockStatus: newStockStatus }))
     await adminApi.products.update(id, { variants: updatedVariants as any })
@@ -124,13 +129,19 @@ export default function AdminProductsPage() {
     if (!e.target.files || e.target.files.length === 0) return
     setUploading(true)
     try {
-      const fd = new FormData()
-      fd.append('image', e.target.files[0])
-      const res = await adminApi.media.upload(fd, 'product')
-      const uploadedMedia = res.data.data as any
+      const uploadPromises = Array.from(e.target.files).map(async (file) => {
+        const fd = new FormData()
+        fd.append('image', file)
+        const res = await adminApi.media.upload(fd, 'product')
+        return res.data.data as any
+      });
+      const uploadedMedias = await Promise.all(uploadPromises);
+
       setFormData((prev: any) => {
         const newImages = [...(prev.images || [])]
-        newImages.push({ url: uploadedMedia.url, publicId: uploadedMedia.publicId, alt: prev.name || '', isPrimary: newImages.length === 0 })
+        uploadedMedias.forEach((uploadedMedia) => {
+          newImages.push({ url: uploadedMedia.url, publicId: uploadedMedia.publicId, alt: prev.name || '', isPrimary: newImages.length === 0 })
+        });
         return { ...prev, images: newImages }
       })
     } catch {
@@ -203,6 +214,7 @@ export default function AdminProductsPage() {
                   <th>Giá từ</th>
                   <th>Tình trạng</th>
                   <th>Trạng thái</th>
+                  <th>Nổi bật</th>
                   <th>Thao tác</th>
                 </tr>
               </thead>
@@ -270,6 +282,20 @@ export default function AdminProductsPage() {
                           title="Nhấn để đổi trạng thái"
                         >
                           {p.status === 'published' ? 'Đã đăng' : 'Nháp'}
+                        </button>
+                      </td>
+
+                      {/* Nổi bật */}
+                      <td>
+                        <button
+                          onClick={() => toggleFeatured(p._id, !!p.isFeatured)}
+                          title={p.isFeatured ? 'Bỏ nổi bật' : 'Đánh dấu nổi bật'}
+                          style={{
+                            background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.2rem',
+                            color: p.isFeatured ? '#f5a623' : '#ccc', padding: 4
+                          }}
+                        >
+                          {p.isFeatured ? '★' : '☆'}
                         </button>
                       </td>
 
@@ -505,7 +531,7 @@ export default function AdminProductsPage() {
                 <label>HÌNH ẢNH ĐẠI DIỆN</label>
                 {(!formData.images || formData.images.length === 0) ? (
                   <div className="ap__dropzone">
-                    <input type="file" accept="image/*" onChange={handleImageUpload} disabled={uploading} className="ap__dropzone-input" />
+                    <input type="file" accept="image/*" multiple onChange={handleImageUpload} disabled={uploading} className="ap__dropzone-input" />
                     <div className="ap__dropzone-placeholder">
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#c59d5f', marginBottom: 8 }}>
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -539,7 +565,7 @@ export default function AdminProductsPage() {
                     ))}
                     
                     <div className="ap__dropzone" style={{ width: 90, height: 90, minHeight: 90, flexShrink: 0 }}>
-                      <input type="file" accept="image/*" onChange={handleImageUpload} disabled={uploading} className="ap__dropzone-input" />
+                      <input type="file" accept="image/*" multiple onChange={handleImageUpload} disabled={uploading} className="ap__dropzone-input" />
                       <div className="ap__dropzone-placeholder" style={{ gap: 4 }}>
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#c59d5f' }}>
                           <line x1="12" y1="5" x2="12" y2="19"></line>

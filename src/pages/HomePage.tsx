@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { productApi, categoryApi } from '../services/api'
-import type { Product, Category } from '../types'
+import { productApi, categoryApi, postApi } from '../services/api'
+import type { Product, Category, Post } from '../types'
 import ProductCard from '../components/ProductCard'
 import './HomePage.css'
 
@@ -26,6 +26,8 @@ const HERO_IMAGES = [
 export default function HomePage() {
   const [featured, setFeatured] = useState<Product[]>([])
   const [categories, setCategories] = useState<Category[]>([])
+  const [featuredPosts, setFeaturedPosts] = useState<Post[]>([])
+  const [latestPosts, setLatestPosts] = useState<Post[]>([])
   const [loading, setLoading] = useState(true)
   const [currentSlide, setCurrentSlide] = useState(0)
 
@@ -33,6 +35,8 @@ export default function HomePage() {
     Promise.all([
       productApi.getFeatured().then(r => setFeatured(r.data.data ?? [])),
       categoryApi.getTree().then(r => setCategories(r.data.data ?? [])),
+      postApi.getAll({ limit: 3, isFeatured: true } as any).then(r => setFeaturedPosts(r.data.data ?? [])),
+      postApi.getAll({ limit: 4, isFeatured: false } as any).then(r => setLatestPosts(r.data.data ?? [])),
     ]).finally(() => setLoading(false))
   }, [])
 
@@ -171,6 +175,72 @@ export default function HomePage() {
                 </div>
               </Link>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ══ TIN TỨC NỔI BẬT ══════════════════════════ */}
+      <section className="section-posts" style={{ padding: '80px 0', background: '#fff' }}>
+        <div className="container">
+          <div className="section-title text-center">
+            <p className="section-label" style={{ textAlign: 'center' }}>Góc chia sẻ</p>
+            <h2>Tin tức & Kiến thức Nổi Bật</h2>
+          </div>
+          
+          {/* Tin nổi bật (hiển thị to) */}
+          {featuredPosts.length > 0 && (
+            <div className="featured-posts-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px', marginBottom: '40px' }}>
+              {featuredPosts.map(post => (
+                <Link key={post._id} to={`/tin-tuc/${post.slug}`} className="post-card" style={{ display: 'flex', flexDirection: 'column', borderRadius: 8, overflow: 'hidden', border: '1px solid #eee' }}>
+                  <div style={{ height: 240, overflow: 'hidden' }}>
+                    {post.thumbnailUrl ? (
+                      <img src={post.thumbnailUrl} alt={post.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                      <div style={{ width: '100%', height: '100%', background: '#eee', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem' }}>📰</div>
+                    )}
+                  </div>
+                  <div style={{ padding: 20, flex: 1, display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ fontSize: '0.8rem', color: '#888', marginBottom: 8 }}>
+                      {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('vi-VN') : ''}
+                      <span style={{ color: '#f5a623', marginLeft: 8 }}>⭐ Nổi bật</span>
+                    </div>
+                    <h3 style={{ fontSize: '1.2rem', marginBottom: 12, flex: 1 }}>{post.title}</h3>
+                    <span style={{ color: 'var(--color-primary)', fontWeight: 600, fontSize: '0.9rem' }}>Đọc thêm →</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {/* Tin mới nhất (hiển thị list bình thường) */}
+          {latestPosts.length > 0 && (
+            <div>
+              <h3 style={{ fontSize: '1.4rem', borderBottom: '2px solid var(--color-primary)', paddingBottom: 10, marginBottom: 20 }}>Tin tức mới nhất</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {latestPosts.map(post => (
+                  <Link key={post._id} to={`/tin-tuc/${post.slug}`} style={{ display: 'flex', gap: 16, padding: 16, border: '1px solid #eee', borderRadius: 8, alignItems: 'center' }}>
+                    <div style={{ width: 80, height: 80, borderRadius: 6, overflow: 'hidden', flexShrink: 0 }}>
+                      {post.thumbnailUrl ? (
+                        <img src={post.thumbnailUrl} alt={post.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      ) : (
+                        <div style={{ width: '100%', height: '100%', background: '#eee', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>📰</div>
+                      )}
+                    </div>
+                    <div>
+                      <h4 style={{ fontSize: '1.1rem', marginBottom: 4 }}>{post.title}</h4>
+                      <p style={{ fontSize: '0.9rem', color: '#666', margin: 0, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{post.excerpt}</p>
+                      <div style={{ fontSize: '0.8rem', color: '#999', marginTop: 8 }}>
+                        {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('vi-VN') : ''}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div style={{ textAlign: 'center', marginTop: 40 }}>
+            <Link to="/tin-tuc" className="btn btn-outline btn-lg">Xem tất cả bài viết</Link>
           </div>
         </div>
       </section>

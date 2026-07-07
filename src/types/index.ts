@@ -195,6 +195,7 @@ export interface Post {
   categoryTag: string;
   tags: string[];
   status: PostStatus;
+  isFeatured?: boolean;
   viewCount: number;
   metaTitle: string;
   metaDescription: string;

@@ -30,7 +30,8 @@ export default function Navbar() {
       <div className="navbar__inner">
 
         {/* Logo */}
-        <Link to="/" className="navbar__logo">
+        <Link to="/" className="navbar__logo" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <img src="/screen.png" alt="Logo" style={{ width: '32px', height: '32px', objectFit: 'contain' }} />
           <span className="navbar__logo-text">Đồ Gỗ Quốc Hiệu</span>
         </Link>
 

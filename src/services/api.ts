@@ -5,7 +5,7 @@ import type {
 } from '../types';
 
 const api: AxiosInstance = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_URL || '/api',
   timeout: 10000,
 });
 
@@ -34,6 +34,16 @@ api.interceptors.response.use(
     return Promise.reject(err);
   }
 );
+
+// Gửi tín hiệu sang các tab khác khi có thay đổi dữ liệu từ Admin
+api.interceptors.response.use((res: AxiosResponse) => {
+  const method = res.config.method?.toLowerCase();
+  const url = res.config.url || '';
+  if (['post', 'put', 'patch', 'delete'].includes(method || '') && url.includes('/admin/')) {
+    localStorage.setItem('dogo_last_update', Date.now().toString());
+  }
+  return res;
+});
 
 // ── Public: Products ────────────────────────────
 
@@ -110,6 +120,13 @@ export const updateConsultationStatus = (id: string, status: string) =>
 
 export const deleteConsultation = (id: string) =>
   api.delete(`/admin/consultations/${id}`).then(res => res.data);
+
+// ── Public: Chat ─────────────────────────────────
+
+export const chatApi = {
+  sendMessage: (messages: { role: 'user' | 'assistant', content: string }[]) =>
+    api.post<{ reply: string }>('/chat', { messages }),
+};
 
 // ── Public: Settings ────────────────────────────
 

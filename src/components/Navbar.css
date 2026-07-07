@@ -346,5 +346,9 @@
     width: 100%;
     display: none;
   }
+  .dropdown-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
   .navbar__dropdown:hover .navbar__dropdown-menu { display: block; }
 }

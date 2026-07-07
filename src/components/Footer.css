@@ -316,3 +316,24 @@
     text-align: center;
   }
 }
+
+/* ── Pulse Animation ────────── */
+.pulse-animation {
+  animation: pulse-ring 2s infinite;
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(139, 94, 52, 0.7); }
+  70% { box-shadow: 0 0 0 15px rgba(139, 94, 52, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(139, 94, 52, 0); }
+}
+
+.float-btn--phone.pulse-animation {
+  animation: pulse-ring-green 2s infinite;
+}
+
+@keyframes pulse-ring-green {
+  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+  70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+}

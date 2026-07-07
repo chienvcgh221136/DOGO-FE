@@ -436,10 +436,6 @@
     grid-template-columns: 1fr;
   }
 
-  .cats-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .cta-inner {
     flex-direction: column;
     text-align: center;

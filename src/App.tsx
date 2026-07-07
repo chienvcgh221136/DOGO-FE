@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -18,6 +19,19 @@ import ContactPage from './pages/ContactPage'
 import ProtectedRoute from './components/ProtectedRoute'
 
 function App() {
+  useEffect(() => {
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'dogo_last_update') {
+        // Only auto-reload if the user is on a public page
+        if (!window.location.pathname.startsWith('/admin')) {
+          window.location.reload();
+        }
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
   return (
     <Routes>
       {/* ── Admin Routes ────────────────────────── */}

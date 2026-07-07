@@ -98,3 +98,11 @@ export const IconCheckCircle = base(<>
   <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
   <polyline points="22 4 12 14.01 9 11.01"/>
 </>)
+
+export const IconBot = base(<>
+  <rect x="3" y="11" width="18" height="10" rx="2" />
+  <circle cx="12" cy="5" r="2" />
+  <path d="M12 7v4" />
+  <line x1="8" y1="16" x2="8.01" y2="16" strokeWidth="2" strokeLinecap="round" />
+  <line x1="16" y1="16" x2="16.01" y2="16" strokeWidth="2" strokeLinecap="round" />
+</>)

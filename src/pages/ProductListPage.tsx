@@ -22,6 +22,7 @@ export default function ProductListPage() {
   const [loading, setLoading]       = useState(true)
   const [sort, setSort]             = useState('newest')
   const [expandedCats, setExpandedCats] = useState<Set<string>>(new Set())
+  const [viewMode, setViewMode]     = useState<'grid' | 'list'>('grid')
 
   const categoryId = searchParams.get('categoryId') ?? ''
   const parentCode = searchParams.get('parentCode') ?? ''
@@ -33,7 +34,11 @@ export default function ProductListPage() {
     categoryApi.getTree().then(r => {
       const cats = r.data.data ?? []
       setCategories(cats)
-      setExpandedCats(new Set(cats.map((c: Category) => c._id)))
+      // Only expand the active category if provided in URL, otherwise collapse all
+      const toExpand = new Set<string>()
+      const activeCat = cats.find((c: Category) => c.code === parentCode)
+      if (activeCat) toExpand.add(activeCat._id)
+      setExpandedCats(toExpand)
     }).catch(() => {})
   }, [])
 
@@ -50,7 +55,7 @@ export default function ProductListPage() {
         if (r.data.pagination) setPagination(r.data.pagination)
       })
       .finally(() => setLoading(false))
-  }, [categoryId, parentCode, woodCode, page])
+  }, [categoryId, parentCode, woodCode, page, sort])
 
   const setFilter = (key: string, val: string) => {
     const next = new URLSearchParams()
@@ -97,20 +102,23 @@ export default function ProductListPage() {
               Danh mục
             </div>
 
-            <button
-              className={`sidebar-item sidebar-item--all${!categoryId && !parentCode ? ' active' : ''}`}
-              onClick={() => setSearchParams({ page: '1' })}
-            >
-              Tất cả sản phẩm
-            </button>
+            <div className="sidebar-scrollable row-filters">
+              <button
+                className={`filter-pill ${!categoryId && !parentCode ? ' active' : ''}`}
+                onClick={() => setSearchParams({ page: '1' })}
+              >
+                Tất cả sản phẩm
+              </button>
 
-            <div className="sidebar-scrollable">
               {categories.map(parent => (
-                <div key={parent._id} className="sidebar-group">
-                  <div className={`sidebar-parent${parentCode === parent.code ? ' active' : ''}`}>
+                <div key={parent._id} className="sidebar-group filter-dropdown-wrapper">
+                  <div className={`filter-pill sidebar-parent${parentCode === parent.code ? ' active' : ''}`}>
                     <button
                       className="sidebar-parent__text"
-                      onClick={() => setFilter('parentCode', parent.code)}
+                      onClick={() => {
+                        setFilter('parentCode', parent.code)
+                        setExpandedCats(new Set())
+                      }}
                     >
                       {parent.name}
                     </button>
@@ -126,15 +134,23 @@ export default function ProductListPage() {
                       </svg>
                     </button>
                   </div>
-                  {expandedCats.has(parent._id) && parent.children && parent.children.map(child => (
-                    <button
-                      key={child._id}
-                      className={`sidebar-child${categoryId === child._id ? ' active' : ''}`}
-                      onClick={() => setFilter('categoryId', child._id)}
-                    >
-                      {child.name.startsWith(parent.name + ' - ') ? child.name.replace(parent.name + ' - ', '') : child.name}
-                    </button>
-                  ))}
+                  
+                  {expandedCats.has(parent._id) && parent.children && parent.children.length > 0 && (
+                    <div className="filter-dropdown-menu">
+                      {parent.children.map(child => (
+                        <button
+                          key={child._id}
+                          className={`filter-dropdown-item ${categoryId === child._id ? ' active' : ''}`}
+                          onClick={() => {
+                            setFilter('categoryId', child._id)
+                            setExpandedCats(new Set())
+                          }}
+                        >
+                          {child.name.startsWith(parent.name + ' - ') ? child.name.replace(parent.name + ' - ', '') : child.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -182,13 +198,21 @@ export default function ProductListPage() {
                 </select>
               </div>
               <div className="plp__view-toggle">
-                <button className="plp__view-btn active" title="Dạng lưới">
+                <button 
+                  className={`plp__view-btn ${viewMode === 'grid' ? 'active' : ''}`} 
+                  title="Dạng lưới"
+                  onClick={() => setViewMode('grid')}
+                >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                     <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
                     <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
                   </svg>
                 </button>
-                <button className="plp__view-btn" title="Dạng danh sách">
+                <button 
+                  className={`plp__view-btn ${viewMode === 'list' ? 'active' : ''}`} 
+                  title="Dạng danh sách"
+                  onClick={() => setViewMode('list')}
+                >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
                     <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
@@ -200,10 +224,9 @@ export default function ProductListPage() {
 
           {/* Product grid */}
           {loading ? (
-            <div className="spinner" />
+            <div className="plp__loading">Đang tải sản phẩm...</div>
           ) : products.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-icon">🪵</div>
+            <div className="plp__empty">
               <h3>Không tìm thấy sản phẩm</h3>
               <p>Thử thay đổi bộ lọc hoặc xem tất cả sản phẩm</p>
               <button className="btn btn-outline mt-3" onClick={() => setSearchParams({ page: '1' })}>
@@ -211,7 +234,7 @@ export default function ProductListPage() {
               </button>
             </div>
           ) : (
-            <div className="plp__grid">
+            <div className={`plp__grid ${viewMode === 'list' ? 'plp__grid--list' : ''}`}>
               {products.map(p => <ProductCard key={p._id} product={p} />)}
             </div>
           )}
