@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { orderApi } from '../services/api'
+import { IconCheckCircle } from '../components/SvgIcon'
 import './ContactPage.css'
 
 export default function ContactPage() {
@@ -121,7 +122,9 @@ export default function ContactPage() {
           <div className="cp__form-card">
             {sent ? (
               <div className="cp__success">
-                <div className="cp__success-icon">✅</div>
+                <div className="cp__success-icon" style={{ display: 'flex', justifyContent: 'center', color: '#2E7D32', marginBottom: 16 }}>
+                  <IconCheckCircle size={64} />
+                </div>
                 <h3>Gửi thành công!</h3>
                 <p>Chúng tôi sẽ liên hệ lại trong vòng <strong>24 giờ</strong> làm việc.</p>
                 <div className="cp__success-actions">

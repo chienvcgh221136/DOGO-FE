@@ -2,6 +2,7 @@ import { useState, FormEvent, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../store/CartContext'
 import { orderApi } from '../services/api'
+import { IconCart } from '../components/SvgIcon'
 import type { ContactInfo } from '../types'
 import './CartPage.css'
 
@@ -80,8 +81,10 @@ export default function CartPage() {
     <div className="cart-page page-wrapper">
       {success && renderSuccessPopup()}
       <div className="container">
-        <div className="cart-empty">
-          <div className="empty-icon">🛒</div>
+        <div className="empty-state">
+          <div className="empty-icon" style={{ display: 'flex', justifyContent: 'center' }}>
+            <IconCart size={56} />
+          </div>
           <h3>Giỏ hàng của bạn đang trống</h3>
           <p>Hãy thêm sản phẩm vào giỏ hàng để tiếp tục</p>
           <Link to="/san-pham" className="btn btn-primary mt-3">Khám phá sản phẩm</Link>

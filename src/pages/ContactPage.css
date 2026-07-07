@@ -5,9 +5,10 @@
 
 /* ── Hero ─────────────────── */
 .cp__hero {
-  background: var(--color-dark);
+  background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('/duc-tuong.jpg') center/cover no-repeat;
   padding: clamp(56px,8vw,88px) 0;
   text-align: center;
+  color: #fff;
 }
 .cp__hero-inner { }
 .cp__eyebrow {
@@ -22,12 +23,12 @@
 .cp__hero h1 {
   font-family: var(--font-serif);
   font-size: clamp(2rem, 5vw, 3.2rem);
-  color: var(--color-cream);
+  color: #fff;
   margin-bottom: 16px;
 }
 .cp__hero-sub {
   font-size: 1rem;
-  color: rgba(245,239,230,.6);
+  color: rgba(255, 255, 255, 0.85);
   line-height: 1.8;
 }
 

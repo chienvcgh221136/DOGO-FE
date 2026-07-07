@@ -299,23 +299,32 @@ section,
    PAGE HEADER
 ══════════════════════════════════════════════ */
 .page-header {
-  background: var(--color-cream-xs);
+  background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('/duc-tuong.jpg') center/cover no-repeat;
   border-bottom: 1px solid var(--color-border);
   padding: clamp(40px, 6vw, 64px) 0;
   margin-bottom: 0;
   width: 100%;
   text-align: center;
+  color: #fff;
 }
 .page-header h1 {
-  color: var(--color-primary);
+  color: #fff;
   margin-bottom: 12px;
 }
 .page-header p {
-  color: var(--color-text-muted);
+  color: rgba(255, 255, 255, 0.85);
   font-size: 1rem;
   font-style: italic;
   max-width: 600px;
   margin: 0 auto;
+}
+
+.page-header .breadcrumb a,
+.page-header .breadcrumb span {
+  color: rgba(255, 255, 255, 0.8);
+}
+.page-header .breadcrumb .sep {
+  color: rgba(255, 255, 255, 0.4);
 }
 
 /* ══════════════════════════════════════════════

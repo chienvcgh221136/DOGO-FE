@@ -4,6 +4,9 @@ import { productApi, submitConsultation } from '../services/api'
 import { useCart } from '../store/CartContext'
 import { IconPhone, IconChat, IconMessenger } from '../components/SvgIcon'
 import type { Product, ProductVariant } from '../types'
+import Lightbox from "yet-another-react-lightbox"
+import Zoom from "yet-another-react-lightbox/plugins/zoom"
+import "yet-another-react-lightbox/styles.css"
 import './ProductDetailPage.css'
 
 const fmt = (n: number) =>
@@ -417,35 +420,16 @@ export default function ProductDetailPage() {
       )}
       {/* Lightbox Modal */}
       {lightboxOpen && product.images.length > 0 && (
-        <div className="pdp__lightbox" onClick={() => setLightboxOpen(false)}>
-          <button className="pdp__lightbox-close" onClick={() => setLightboxOpen(false)}>×</button>
-          <img
-            key={activeImg}
-            src={product.images[activeImg]?.url}
-            alt={product.name}
-            className={`slide-${slideDirection}`}
-            onClick={(e) => e.stopPropagation()}
-          />
-          
-          {product.images.length > 1 && (
-            <>
-              <button className="pdp__lightbox-nav prev" onClick={(e) => {
-                e.stopPropagation()
-                setSlideDirection('prev')
-                setActiveImg(p => p === 0 ? product.images.length - 1 : p - 1)
-              }}>
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-              </button>
-              <button className="pdp__lightbox-nav next" onClick={(e) => {
-                e.stopPropagation()
-                setSlideDirection('next')
-                setActiveImg(p => p === product.images.length - 1 ? 0 : p + 1)
-              }}>
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-              </button>
-            </>
-          )}
-        </div>
+        <Lightbox
+          open={lightboxOpen}
+          close={() => setLightboxOpen(false)}
+          index={activeImg}
+          slides={product.images.map(img => ({ src: img.url, alt: product.name }))}
+          plugins={[Zoom]}
+          zoom={{ maxZoomPixelRatio: 3, zoomInMultiplier: 2 }}
+          carousel={{ padding: '16px' }}
+          on={{ view: ({ index }) => setActiveImg(index) }}
+        />
       )}
 
     </div>

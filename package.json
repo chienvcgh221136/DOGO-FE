@@ -14,7 +14,8 @@
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router-dom": "^7.18.0",
-    "uuid": "^14.0.1"
+    "uuid": "^14.0.1",
+    "yet-another-react-lightbox": "^3.32.0"
   },
   "devDependencies": {
     "@types/node": "^24.13.2",

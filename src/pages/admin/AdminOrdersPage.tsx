@@ -3,7 +3,7 @@ import { adminApi } from '../../services/api'
 import type { Order, OrderStatus } from '../../types'
 import Pagination from '../../components/Pagination'
 
-import { IconClock, IconPhone, IconCheck } from '../../components/SvgIcon'
+import { IconClock, IconPhone, IconCheck, IconAlertTriangle, IconCheckCircle } from '../../components/SvgIcon'
 
 const IconX = ({ size = 16 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -128,13 +128,13 @@ export default function AdminOrdersPage() {
           <div style={{ background: 'white', padding: 30, borderRadius: 12, width: '100%', maxWidth: 400, textAlign: 'center', boxShadow: '0 10px 25px rgba(0,0,0,0.2)' }}>
             {deleteSuccess ? (
               <>
-                <div style={{ fontSize: '3rem', marginBottom: 16 }}>✅</div>
+                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16, color: '#2E7D32' }}><IconCheckCircle size={64} /></div>
                 <h3 style={{ marginBottom: 8, color: '#2E7D32' }}>Xóa thành công!</h3>
                 <p style={{ color: 'var(--color-text-muted)' }}>Đơn hàng đã được gỡ khỏi hệ thống.</p>
               </>
             ) : (
               <>
-                <div style={{ fontSize: '3rem', marginBottom: 16 }}>⚠️</div>
+                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16, color: '#f59e0b' }}><IconAlertTriangle size={64} /></div>
                 <h3 style={{ marginBottom: 12 }}>Xác nhận xóa đơn hàng</h3>
                 <p style={{ color: 'var(--color-text-muted)', marginBottom: 24, fontSize: '0.95rem' }}>
                   Bạn có chắc chắn muốn xóa đơn hàng này? Thao tác này không thể hoàn tác.

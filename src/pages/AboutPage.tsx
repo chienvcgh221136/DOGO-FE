@@ -52,31 +52,66 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ══ STORY ══ */}
-      <section className="about__story">
-        <div className="container about__story-grid">
-          <div className="about__story-text">
-            <h2>Câu chuyện thương hiệu</h2>
-            <div className="section-divider" />
-            <p>
-              Mỗi người lớn lên trong một môi trường nhất định, và câu chuyện của Đồ Gỗ Quốc Hiệu
-              bắt đầu từ một làng nghề gỗ truyền thống. Từ đây, từng thớ gỗ từng đường dao
-              khắc đều trở thành một phần không thể thiếu của cuộc hành trình ấy và mang tới những
-              sản phẩm thấm đậm công sức nghệ nhân yêu nghề.
-            </p>
-            <p>
-              Chúng tôi xây dựng thương hiệu không chỉ là chế tác đồ gỗ đơn thuần. Sứ mệnh của
-              chúng tôi là gìn giữ nghề chạm khắc thủ công truyền thống của Việt Nam và phát huy nó
-              hiệu quả hơn trong đời sống hiện đại ngày nay và mang lại những sản phẩm ấn tượng cho
-              những gia đình Việt.
-            </p>
+      {/* ══ INTRODUCTION ══ */}
+      <section className="section-intro">
+        <div className="container">
+          
+          {/* Block 1 */}
+          <div className="intro-block">
+            <div className="intro-content">
+              <p className="intro-subtitle">ĐÔI NÉT VỀ CHÚNG TÔI</p>
+              <h2 className="intro-title">Làng nghề mộc Hải Minh</h2>
+              <div className="intro-text">
+                <p>Nằm yên bình tại huyện Hải Hậu, tỉnh Nam Định, làng nghề Hải Minh từ lâu đã được mệnh danh là "chiếc nôi" của nghệ thuật chế tác đồ gỗ thủ công mỹ nghệ và đồ gỗ giả cổ. Không ồn ào như những khu công nghiệp hiện đại, nhịp sống ở Hải Minh gắn liền với tiếng đục, tiếng gõ, tiếng cưa và mùi thơm ngai ngái của các loại gỗ quý. Qua hàng trăm năm phát triển theo truyền thống "cha truyền con nối", những khối gỗ mộc mạc, vô tri qua đôi bàn tay tài hoa của người thợ Hải Minh đã được thổi hồn, trở thành những tác phẩm nghệ thuật tinh xảo, mang đậm dấu ấn văn hóa và lịch sử Việt Nam.</p>
+                <a 
+                  href="https://vietnam.vnanet.vn/vietnamese/tin-tuc/lang-do-go-hai-minh-221443.html" 
+                  target="_blank" 
+                  rel="noreferrer" 
+                  className="btn btn-outline" 
+                  style={{ marginTop: '12px' }}
+                >
+                  Đọc thêm trên Báo ảnh Việt Nam →
+                </a>
+              </div>
+            </div>
+            <div className="intro-image">
+              <img src="/intro1.jpg" alt="Làng nghề mộc Hải Minh" />
+            </div>
           </div>
-          <div className="about__story-img">
-            <img
-              src="https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=700&q=80"
-              alt="Nghệ nhân chạm khắc gỗ"
-            />
+
+          {/* Block 2 */}
+          <div className="intro-block reverse">
+            <div className="intro-content">
+              <p className="intro-subtitle">LÀNG NGHỀ HẢI MINH</p>
+              <h2 className="intro-title">Có Những Thế Mạnh Gì?</h2>
+              <div className="intro-text">
+                <p><strong>- Kỹ thuật đục chạm và khảm trai ốc đỉnh cao:</strong> Điểm khác biệt lớn nhất làm nên thương hiệu Hải Minh chính là nghệ thuật đục chạm thủ công (đục kênh bong) vô cùng sắc nét và kỹ thuật khảm trai, khảm ốc tinh xảo. Những mảnh vỏ trai, vỏ ốc được cưa cắt mỏng như sợi tóc, ghép lại thành những bức tranh phong thủy, tích cổ sinh động trên mặt gỗ mà không để lại vết gợn.</p>
+                <p><strong>- Chất lượng vật liệu trường tồn với thời gian:</strong> Làng nghề tuyệt đối khắt khe trong khâu tuyển chọn nguyên liệu. Các sản phẩm chủ yếu được chế tác từ các dòng gỗ quý, có độ bền cao, không mối mọt và vân gỗ đẹp như: gỗ gụ, gỗ hương, gỗ gõ đỏ, gỗ mun... Gỗ được xử lý kỹ lưỡng trước khi chế tác để đảm bảo độ ổn định khi sử dụng trong nhiều điều kiện thời tiết.</p>
+                <p><strong>- Đa dạng phong cách, đáp ứng mọi không gian:</strong> Không chỉ giữ gìn những tinh hoa cổ truyền với các sản phẩm kinh điển như sập gụ, tủ chè, trường kỷ, án gian thờ..., thợ mộc Hải Minh còn không ngừng sáng tạo, cập nhật để chế tác ra những dòng sản phẩm nội thất tân cổ điển sang trọng, phù hợp với các không gian kiến trúc biệt thự, nhà phố hiện đại.</p>
+                <p><strong>- Đội ngũ nghệ nhân tâm huyết:</strong> Thế mạnh cốt lõi của làng nghề là nguồn nhân lực chất lượng cao. Từ những nghệ nhân lão làng với hàng chục năm kinh nghiệm đến thế hệ thợ trẻ nhiệt huyết, tất cả đều làm việc với sự tỉ mỉ, kiên nhẫn và lòng tự hào sâu sắc về nghề truyền thống của quê hương.</p>
+              </div>
+            </div>
+            <div className="intro-image">
+              <img src="/intro-2.jpg" alt="Thế mạnh của Làng nghề" />
+            </div>
           </div>
+
+          {/* Block 3 */}
+          <div className="intro-block">
+            <div className="intro-content">
+              <p className="intro-subtitle">THÔNG ĐIỆP TỪ CHÚNG TÔI!</p>
+              <h2 className="intro-title">Giữ gìn tinh hoa văn hóa Việt – Kiến tạo không gian sống đẳng cấp</h2>
+              <div className="intro-text">
+                <p><strong>- Sự cam kết về chất lượng và cái Tâm làm nghề:</strong> Mỗi sản phẩm ra đời từ Hải Minh không chỉ là một món đồ nội thất vô tri, mà là một tác phẩm nghệ thuật chứa đựng mồ hôi, công sức và tâm huyết của người thợ. Làng nghề cam kết mang đến những sản phẩm thật, chất lượng thật, xứng đáng với giá trị mà khách hàng trao gửi.</p>
+                <p><strong>- Mang hồn cốt truyền thống vào nhịp sống hiện đại:</strong> Làng nghề mong muốn làm cầu nối đưa những nét đẹp văn hóa, sự tinh tế của mỹ thuật cổ truyền vào không gian sống của mỗi gia đình Việt Nam và vươn tầm quốc tế. Dù bạn ở trong một ngôi nhà gỗ truyền thống hay một căn biệt thự hiện đại, đồ gỗ Hải Minh luôn biết cách tạo ra sự sang trọng, ấm cúng và khẳng định vị thế của gia chủ.</p>
+                <p><strong>- Đồng hành cùng thời gian:</strong> Mua đồ gỗ Hải Minh là một sự đầu tư cho tương lai. Thông điệp mà làng nghề luôn tự hào khẳng định là: Giá trị của sản phẩm sẽ không bị bào mòn bởi thời gian, mà trái lại, đồ gỗ thủ công càng dùng lâu sẽ càng lên nước, càng bóng bẩy và càng gia tăng giá trị. Món đồ hôm nay bạn dùng sẽ là một kỷ vật quý giá truyền lại cho thế hệ mai sau.</p>
+              </div>
+            </div>
+            <div className="intro-image">
+              <img src="/intro3.jpg" alt="Thông điệp từ Làng nghề" />
+            </div>
+          </div>
+
         </div>
       </section>
 
